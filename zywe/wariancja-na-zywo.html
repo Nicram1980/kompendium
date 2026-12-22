@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wariancja na żywo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Spectral:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Układ: jedna kolumna; obraz na górze, pod nim warstwy: słowa → biblioteka → pod spodem → co z tego wynika → zadanie. Kolory i kroje jak w Kompendium. */
+:root {
+  --bg: #f4efe4; --surface: #fbf8f1; --ink: #23262f; --muted: #6b6558; --line: #d9cfbb;
+  --accent: #9a7330; --good: #3f6e4f; --bad: #a8442f; --codebg: #1d2129; --codefg: #e8e2d4;
+  --p1: #4a7a96; --p2: #b5652f; --p3: #5f8a4e; --p4: #8a5a9c; --p5: #b8902f;
+  --hl: rgba(201,161,90,.35);
+  --f-display: 'Fraunces', Georgia, serif; --f-body: 'Spectral', Georgia, serif; --f-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1b1f2a; --surface: #242a37; --ink: #f1ebdd; --muted: #b2aa98; --line: #3c4456;
+  --accent: #d6b06a; --good: #7fb48f; --bad: #e08a72; --codebg: #12151c; --codefg: #e8e2d4;
+  --p1: #7fb3d1; --p2: #e39a63; --p3: #93c27f; --p4: #c39ad4; --p5: #e2c069; --hl: rgba(214,176,106,.28); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #1b1f2a; --surface: #242a37; --ink: #f1ebdd; --muted: #b2aa98; --line: #3c4456;
+  --accent: #d6b06a; --good: #7fb48f; --bad: #e08a72; --codebg: #12151c; --codefg: #e8e2d4;
+  --p1: #7fb3d1; --p2: #e39a63; --p3: #93c27f; --p4: #c39ad4; --p5: #e2c069; --hl: rgba(214,176,106,.28); color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font: 17px/1.6 var(--f-body); }
+.wrap { max-width: 860px; margin: 0 auto; padding-inline: 18px; padding-block: 28px 60px; display: flex; flex-direction: column; gap: 34px; }
+h1, h2 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; }
+h2 { font-size: 24px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
+h2 .war { font: 600 11px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+p { margin: 0; max-width: 65ch; }
+.lead { color: var(--muted); font-size: 19px; }
+section { display: flex; flex-direction: column; gap: 14px; }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+
+/* przewidź */
+.przewidz { display: flex; flex-direction: column; gap: 10px; }
+.opcje { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: 600 14px/1 var(--f-mono); cursor: pointer; border-radius: 6px; padding: 10px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.wybor-ok { background: var(--good); border-color: var(--good); color: var(--surface); }
+button.wybor-zle { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.werdykt { min-height: 1.6em; }
+
+/* obraz */
+.scena { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 6px 4px; overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+.os { stroke: var(--muted); stroke-width: 1.2; }
+.tick { fill: var(--muted); font: 12px var(--f-mono); }
+.kw { fill-opacity: .16; stroke-width: 1.5; }
+.odl { stroke-width: 2.5; stroke-dasharray: 5 4; }
+.pt { stroke: var(--surface); stroke-width: 3; cursor: grab; }
+.pt:active { cursor: grabbing; }
+.pt-et { font: 600 13px var(--f-mono); text-anchor: middle; }
+.sr { stroke: var(--accent); stroke-width: 2.5; }
+.sr-et { fill: var(--accent); font: 600 13px var(--f-mono); text-anchor: middle; }
+.przec { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+.przec-et { fill: var(--ink); font: 12px var(--f-mono); }
+.podpis { color: var(--muted); font-size: 15px; padding: 2px 10px 8px; }
+
+.liczby { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 620px) { .liczby { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.liczba { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.liczba b { font: 600 24px/1.2 var(--f-mono); font-variant-numeric: tabular-nums; }
+.liczba span { font-size: 14px; color: var(--muted); }
+.przelacz { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); }
+.przelacz button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+
+.pasek { display: flex; height: 30px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+.pasek div { height: 100%; display: flex; align-items: center; justify-content: center; font: 600 11px var(--f-mono); color: var(--surface); min-width: 0; overflow: hidden; transition: width .15s; }
+.pasek-opis { font-size: 15px; color: var(--muted); }
+
+.tab-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font: 14px var(--f-mono); font-variant-numeric: tabular-nums; min-width: 420px; width: 100%; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+th { font-weight: 600; color: var(--muted); }
+td:first-child, th:first-child { text-align: left; }
+tfoot td { font-weight: 600; border-bottom: none; }
+.kropka { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+/* kod */
+pre { margin: 0; background: var(--codebg); color: var(--codefg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font: 14px/1.65 var(--f-mono); }
+pre .k { color: #d6b06a; } pre .c { color: #8f99a8; } pre .o { color: #93c27f; }
+pre .ln { display: block; border-radius: 3px; padding-inline: 4px; margin-inline: -4px; }
+.wynik { font: 14px var(--f-mono); color: var(--muted); }
+
+/* wzór */
+.wzor { font: 500 clamp(22px, 4vw, 30px)/1.4 var(--f-display); text-align: center; padding: 18px 8px; overflow-x: auto; white-space: nowrap; }
+.wzor .cz { border-radius: 5px; padding: 0 3px; cursor: help; border-bottom: 2px dotted var(--accent); }
+.legenda { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; }
+.legenda dt { font-family: var(--f-mono); font-weight: 600; cursor: help; }
+.legenda dd { margin: 0; color: var(--muted); }
+
+/* podświetlanie części wzoru na obrazku, w tabeli i w kodzie */
+[data-hl="xi"] [data-cz~="xi"], [data-hl="sr"] [data-cz~="sr"], [data-hl="roz"] [data-cz~="roz"],
+[data-hl="kw"] [data-cz~="kw"], [data-hl="suma"] [data-cz~="suma"], [data-hl="n"] [data-cz~="n"], [data-hl="pierw"] [data-cz~="pierw"] { background: var(--hl); }
+[data-hl="xi"] .pt { stroke: var(--accent); stroke-width: 5; }
+[data-hl="sr"] .sr { stroke-width: 6; }
+[data-hl="roz"] .odl { stroke-width: 5; }
+[data-hl="kw"] .kw { fill-opacity: .42; }
+[data-hl="suma"] .pasek { outline: 3px solid var(--accent); outline-offset: 2px; }
+[data-hl="n"] .przec, [data-hl="pierw"] .przec { stroke-width: 4; stroke: var(--accent); }
+
+.strefy { display: flex; flex-direction: column; gap: 8px; }
+.strefa { display: grid; grid-template-columns: 9px 1fr; gap: 12px; align-items: stretch; }
+.strefa i { border-radius: 4px; }
+.strefa p { font-size: 16px; }
+.zad-stan { font: 600 15px var(--f-mono); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); align-self: flex-start; }
+.zad-stan.ok { background: var(--good); color: var(--surface); border-color: var(--good); }
+@media (prefers-reduced-motion: reduce) { .pasek div { transition: none; } }
+</style>
+
+<div class="wrap" id="widok" data-hl="">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>Wariancja i odchylenie standardowe</h1>
+    <p class="lead">Pięć dni dojazdu do pracy: 20, 22, 25, 28 i 30 minut. Średnio wychodzi 25 minut, ale jak bardzo te czasy skaczą? Na to pytanie odpowiada wariancja.</p>
+  </header>
+
+  <section class="box przewidz" aria-labelledby="h-przewidz">
+    <h2 id="h-przewidz"><span class="war">Najpierw zgadnij</span></h2>
+    <p>Jeden dzień trafił się korek i dojazd trwał 40 minut zamiast 30. Ile razy wzrośnie wariancja?</p>
+    <div class="opcje">
+      <button type="button" id="op-a" data-x="a">ok. 1,5 raza</button>
+      <button type="button" id="op-b" data-x="b">ok. 3,5 raza</button>
+      <button type="button" id="op-c" data-x="c">ok. 10 razy</button>
+    </div>
+    <p class="werdykt" id="werdykt" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="h-obraz">
+    <h2 id="h-obraz"><span class="war">1 · Obraz</span> Przeciągnij kropki</h2>
+    <div class="scena">
+      <svg id="scena" viewBox="0 0 720 300" aria-label="Czasy dojazdu na osi, średnia i kwadraty odległości od średniej"></svg>
+      <p class="podpis">Każdy kwadrat ma bok równy odległości dnia od średniej. Przerywany kwadrat to „przeciętny kwadrat”: jego pole to wariancja, a bok to odchylenie standardowe.</p>
+    </div>
+    <div class="liczby">
+      <div class="liczba" data-cz="sr"><span>średnia x̄</span><b id="v-sr">25,0</b></div>
+      <div class="liczba" data-cz="suma"><span>suma pól kwadratów</span><b id="v-ss">68,0</b></div>
+      <div class="liczba" data-cz="n"><span>wariancja σ² (min²)</span><b id="v-var">13,6</b></div>
+      <div class="liczba" data-cz="pierw"><span>odchylenie σ (min)</span><b id="v-std">3,69</b></div>
+    </div>
+    <div class="przelacz">Dziel przez:
+      <button type="button" id="dz-n" aria-pressed="true">n = 5 (NumPy)</button>
+      <button type="button" id="dz-n1" aria-pressed="false">n − 1 = 4 (pandas)</button>
+      <button type="button" id="reset">↺ wróć do 20, 22, 25, 28, 30</button>
+    </div>
+    <div class="pasek" id="pasek" data-cz="suma" aria-label="Pola kwadratów, ułożone jedno za drugim"></div>
+    <p class="pasek-opis" id="pasek-opis"></p>
+    <div class="tab-wrap">
+      <table>
+        <thead><tr><th>dzień</th><th data-cz="xi">xᵢ (min)</th><th data-cz="roz">xᵢ − x̄</th><th data-cz="kw">(xᵢ − x̄)²</th></tr></thead>
+        <tbody id="tbody"></tbody>
+        <tfoot><tr><td>razem</td><td></td><td id="t-sumroz" data-cz="roz"></td><td id="t-sumkw" data-cz="suma"></td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-slowa">
+    <h2 id="h-slowa"><span class="war">2 · Słowami</span> Co to jest</h2>
+    <p><b>Sens.</b> Wariancja mówi, jak daleko dni leżą od średniej. Każdą odległość podnosimy do kwadratu (stąd kwadraty na obrazku), sumujemy i bierzemy przeciętną. Kwadrat robi dwie rzeczy: odległość w lewo i w prawo liczy się tak samo, a daleki dzień waży dużo więcej niż bliski. Dzień o 2 minuty od średniej daje pole 4, a dzień o 15 minut daje już 225.</p>
+    <p><b>Odchylenie standardowe</b> to bok przeciętnego kwadratu, czyli pierwiastek z wariancji. Wraca do zwykłych jednostek: wariancja jest w „minutach do kwadratu”, z którymi nic nie zrobisz, a odchylenie w minutach. Dlatego w raportach podaje się odchylenie.</p>
+    <p><b>Jak czytać.</b> Odchylenie 3,7 min przy średniej 25 min oznacza, że typowy dzień różni się od średniej o mniej więcej 4 minuty. Większość dni mieści się zwykle w przedziale średnia ± 2 odchylenia, tu ok. 18–32 min.</p>
+    <p><b>Wniosek.</b> Jedna wartość odstająca potrafi wielokrotnie podbić wariancję, bo jej kwadrat jest ogromny. Sprawdź to: przeciągnij ostatnią kropkę na 40 i patrz, jak rośnie jej kwadrat.</p>
+  </section>
+
+  <section aria-labelledby="h-bib">
+    <h2 id="h-bib"><span class="war">3 · Biblioteka</span> Jak to piszesz w praktyce</h2>
+<pre id="kod-bib"></pre>
+    <p class="wynik">Wynik zmienia się razem z kropkami. NumPy domyślnie dzieli przez n, a pandas przez n − 1. Dlatego dla tych samych danych dostajesz dwie różne liczby. <code>ddof=1</code> w NumPy daje wynik jak w pandas.</p>
+  </section>
+
+  <section aria-labelledby="h-pod">
+    <h2 id="h-pod"><span class="war">4 · Pod spodem</span> Wzór i ten sam wzór w czystym Pythonie</h2>
+    <div class="box">
+      <div class="wzor" aria-label="sigma kwadrat równa się jeden przez n razy suma po i od xi minus x z kreską do kwadratu">
+        σ² = <span class="cz" data-pokaz="n">1/n</span> · <span class="cz" data-pokaz="suma">Σ</span> <span class="cz" data-pokaz="kw">(<span class="cz" data-pokaz="roz"><span class="cz" data-pokaz="xi">xᵢ</span> − <span class="cz" data-pokaz="sr">x̄</span></span>)²</span>
+        &nbsp;&nbsp; σ = <span class="cz" data-pokaz="pierw">√σ²</span>
+      </div>
+      <dl class="legenda">
+        <dt data-pokaz="xi">xᵢ</dt><dd>czas z jednego dnia (kropka)</dd>
+        <dt data-pokaz="sr">x̄</dt><dd>średnia (pionowa linia)</dd>
+        <dt data-pokaz="roz">xᵢ − x̄</dt><dd>odległość dnia od średniej (przerywana kreska), ze znakiem: w lewo minus, w prawo plus</dd>
+        <dt data-pokaz="kw">( … )²</dt><dd>kwadrat tej odległości, czyli pole kwadratu na obrazku</dd>
+        <dt data-pokaz="suma">Σ</dt><dd>suma wszystkich pól (pasek pod liczbami)</dd>
+        <dt data-pokaz="n">1/n</dt><dd>dzielimy przez liczbę dni, wychodzi przeciętne pole (przerywany kwadrat)</dd>
+        <dt data-pokaz="pierw">√</dt><dd>bok przeciętnego kwadratu, czyli odchylenie w minutach</dd>
+      </dl>
+    </div>
+    <p>Najedź na część wzoru, a podświetli się na obrazku, w tabeli i w kodzie poniżej.</p>
+<pre id="kod-petla"></pre>
+  </section>
+
+  <section aria-labelledby="h-wynika">
+    <h2 id="h-wynika"><span class="war">5 · Co z tego wynika</span></h2>
+    <div class="strefy">
+      <div class="strefa"><i style="background:var(--good)"></i><p><b>Odchylenie małe w porównaniu ze średnią</b> (np. 2 min przy 25): dni są do siebie podobne, średnia dobrze opisuje typowy dzień. Możesz planować według średniej.</p></div>
+      <div class="strefa"><i style="background:var(--accent)"></i><p><b>Odchylenie spore</b> (np. 6–8 min przy 25): dni mocno się różnią. Planuj z zapasem, np. średnia + 2 odchylenia.</p></div>
+      <div class="strefa"><i style="background:var(--bad)"></i><p><b>Wariancja nagle wielka przez jeden dzień</b>: sprawdź wartości odstające. Jeśli to błąd w danych, popraw go; jeśli prawdziwy korek, rozważ medianę zamiast średniej.</p></div>
+    </div>
+    <p>W uczeniu maszynowym to samo pole kwadratu wraca jako błąd modelu. MSE to średnie pole kwadratów między prawdziwą wartością a przewidywaniem, a regresja liniowa szuka prostej, przy której suma tych pól jest najmniejsza.</p>
+  </section>
+
+  <section class="box" aria-labelledby="h-zad">
+    <h2 id="h-zad"><span class="war">6 · Zadanie</span> Ustaw dni sam</h2>
+    <p>Przeciągnij kropki tak, żeby średnia wynosiła 25 minut (±0,5), a odchylenie standardowe 6 minut (±0,3, dzielenie przez n).</p>
+    <div class="zad-stan" id="zad-stan" aria-live="polite">średnia 25,0 · odchylenie 3,69</div>
+    <p style="color:var(--muted);font-size:15px">Podpowiedź: rozsuń dni symetrycznie od 25, wtedy średnia się nie ruszy, a kwadraty urosną.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  const START = [20, 22, 25, 28, 30];
+  let x = START.slice(), ddof = 0;
+  const KOL = ['--p1', '--p2', '--p3', '--p4', '--p5'];
+  const DNI = ['pon', 'wt', 'śr', 'czw', 'pt'];
+  const MIN = 10, MAX = 45, X0 = 40, X1 = 690, OSY_OD_DOLU = 46;
+  const S = (X1 - X0) / (MAX - MIN);          // piksele na minutę (ta sama skala dla odległości i boków kwadratów)
+  const px = v => X0 + (v - MIN) * S;
+  const pl = (v, d = 1) => v.toFixed(d).replace('.', ',');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = document.getElementById('scena');
+  const root = document.getElementById('widok');
+
+  function staty() {
+    const n = x.length, sr = x.reduce((a, b) => a + b, 0) / n;
+    const kw = x.map(v => (v - sr) ** 2), ss = kw.reduce((a, b) => a + b, 0);
+    const war = ss / (n - ddof), std = Math.sqrt(war);
+    const war0 = ss / n, std0 = Math.sqrt(war0), war1 = ss / (n - 1);
+    return { n, sr, kw, ss, war, std, war0, std0, war1, std1: Math.sqrt(war1) };
+  }
+
+  function rysuj() {
+    const s = staty();
+    const maxBok = Math.max(s.std * S, ...x.map(v => Math.abs(v - s.sr) * S));
+    const H = Math.max(190, maxBok + OSY_OD_DOLU + 60), Y = H - OSY_OD_DOLU;
+    svg.setAttribute('viewBox', '0 0 720 ' + H);
+    svg.textContent = '';
+    svg.appendChild(el('line', { x1: X0 - 10, x2: X1 + 10, y1: Y, y2: Y, class: 'os' }));
+    for (let t = MIN; t <= MAX; t += 5) {
+      svg.appendChild(el('line', { x1: px(t), x2: px(t), y1: Y, y2: Y + 6, class: 'os' }));
+      const tx = el('text', { x: px(t), y: Y + 22, class: 'tick', 'text-anchor': 'middle' }); tx.textContent = t; svg.appendChild(tx);
+    }
+    const mx = el('text', { x: X1 + 4, y: Y + 40, class: 'tick', 'text-anchor': 'end' }); mx.textContent = 'minuty'; svg.appendChild(mx);
+    // kwadraty: od średniej do punktu, w górę od osi
+    x.forEach((v, i) => {
+      const d = v - s.sr, bok = Math.abs(d) * S, lewo = Math.min(px(v), px(s.sr));
+      const c = getComputedStyle(document.documentElement).getPropertyValue(KOL[i]).trim();
+      svg.appendChild(el('rect', { x: lewo, y: Y - bok, width: bok, height: bok, fill: c, stroke: c, class: 'kw' }));
+    });
+    // przeciętny kwadrat (pole = wariancja, bok = odchylenie), wyśrodkowany na średniej
+    const b = s.std * S;
+    svg.appendChild(el('rect', { x: px(s.sr) - b / 2, y: Y - b, width: b, height: b, class: 'przec' }));
+    const pe = el('text', { x: px(s.sr) + b / 2 + 6, y: Y - b + 14, class: 'przec-et' }); pe.textContent = 'bok σ = ' + pl(s.std, 2); svg.appendChild(pe);
+    // średnia
+    svg.appendChild(el('line', { x1: px(s.sr), x2: px(s.sr), y1: Y + 4, y2: Y - Math.max(maxBok, 40) - 14, class: 'sr' }));
+    const se = el('text', { x: px(s.sr), y: Y - Math.max(maxBok, 40) - 20, class: 'sr-et' }); se.textContent = 'x̄ = ' + pl(s.sr); svg.appendChild(se);
+    // odległości i punkty
+    x.forEach((v, i) => {
+      const c = getComputedStyle(document.documentElement).getPropertyValue(KOL[i]).trim();
+      svg.appendChild(el('line', { x1: px(s.sr), x2: px(v), y1: Y, y2: Y, stroke: c, class: 'odl' }));
+    });
+    x.forEach((v, i) => {
+      const c = getComputedStyle(document.documentElement).getPropertyValue(KOL[i]).trim();
+      const g = el('g', { tabindex: 0, role: 'slider', 'aria-label': DNI[i] + ': ' + v + ' min', 'aria-valuemin': MIN, 'aria-valuemax': MAX, 'aria-valuenow': v });
+      g.appendChild(el('circle', { cx: px(v), cy: Y, r: 11, fill: c, class: 'pt' }));
+      const t = el('text', { x: px(v), y: Y + 38, class: 'pt-et', fill: c }); t.textContent = v; g.appendChild(t);
+      g.addEventListener('pointerdown', e => { e.preventDefault(); ciagnij(i, e); });
+      g.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); x[i] = Math.max(MIN, Math.min(MAX, x[i] + (e.key === 'ArrowRight' ? 1 : -1))); odswiez(); svg.querySelectorAll('g[role=slider]')[i].focus(); } });
+      svg.appendChild(g);
+    });
+    return s;
+  }
+
+  function ciagnij(i, e0) {
+    const ruch = e => {
+      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+      const sx = (e.clientX - r.left) * vb.width / r.width;
+      x[i] = Math.round(Math.max(MIN, Math.min(MAX, MIN + (sx - X0) / S)));
+      odswiez();
+    };
+    const koniec = () => { window.removeEventListener('pointermove', ruch); window.removeEventListener('pointerup', koniec); };
+    window.addEventListener('pointermove', ruch); window.addEventListener('pointerup', koniec);
+    ruch(e0);
+  }
+
+  function kodBib(s) {
+    const ln = (t, cz) => '<span class="ln"' + (cz ? ' data-cz="' + cz + '"' : '') + '>' + t + '</span>';
+    return ln('<span class="k">import</span> numpy <span class="k">as</span> np')
+      + ln('<span class="k">import</span> pandas <span class="k">as</span> pd')
+      + ln('')
+      + ln('czasy = [' + x.join(', ') + ']', 'xi')
+      + ln('print(f"{np.var(czasy):.2f}")          <span class="c"># dzieli przez n</span>', 'n') + ln('<span class="o">' + s.war0.toFixed(2) + '</span>')
+      + ln('print(f"{np.std(czasy):.2f}")          <span class="c"># bok przeciętnego kwadratu</span>', 'pierw') + ln('<span class="o">' + s.std0.toFixed(2) + '</span>')
+      + ln('print(f"{pd.Series(czasy).var():.2f}") <span class="c"># pandas: dzieli przez n − 1</span>') + ln('<span class="o">' + s.war1.toFixed(2) + '</span>')
+      + ln('print(f"{np.var(czasy, ddof=1):.2f}")  <span class="c"># NumPy jak pandas</span>') + ln('<span class="o">' + s.war1.toFixed(2) + '</span>');
+  }
+  function kodPetla(s) {
+    const ln = (t, cz) => '<span class="ln"' + (cz ? ' data-cz="' + cz + '"' : '') + '>' + t + '</span>';
+    const dziel = ddof ? '(n - 1)' : 'n';
+    return ln('czasy = [' + x.join(', ') + ']', 'xi')
+      + ln('n = len(czasy)', 'n')
+      + ln('srednia = sum(czasy) / n                 <span class="c"># x̄ = ' + pl(s.sr) + '</span>', 'sr')
+      + ln('suma = 0', 'suma')
+      + ln('<span class="k">for</span> x <span class="k">in</span> czasy:', 'xi')
+      + ln('    roznica = x - srednia                <span class="c"># xᵢ − x̄</span>', 'roz')
+      + ln('    suma += roznica ** 2                 <span class="c"># dokładamy pole kwadratu</span>', 'kw suma')
+      + ln('wariancja = suma / ' + dziel + '                <span class="c"># przeciętne pole</span>', 'n')
+      + ln('odchylenie = wariancja ** 0.5             <span class="c"># bok tego pola</span>', 'pierw')
+      + ln('print(f"{wariancja:.2f} {odchylenie:.2f}")')
+      + ln('<span class="o">' + s.war.toFixed(2) + ' ' + s.std.toFixed(2) + '</span>');
+  }
+
+  function odswiez() {
+    const s = rysuj();
+    document.getElementById('v-sr').textContent = pl(s.sr);
+    document.getElementById('v-ss').textContent = pl(s.ss);
+    document.getElementById('v-var').textContent = pl(s.war, 2);
+    document.getElementById('v-std').textContent = pl(s.std, 2);
+    const kol = i => 'var(' + KOL[i] + ')';
+    document.getElementById('tbody').innerHTML = x.map((v, i) => '<tr><td><span class="kropka" style="background:' + kol(i) + '"></span>' + DNI[i] + '</td><td data-cz="xi">' + v + '</td><td data-cz="roz">' + (v - s.sr >= 0 ? '+' : '−') + pl(Math.abs(v - s.sr)) + '</td><td data-cz="kw">' + pl(s.kw[i], 2) + '</td></tr>').join('');
+    document.getElementById('t-sumroz').textContent = '0 (zawsze)';
+    document.getElementById('t-sumkw').textContent = pl(s.ss, 2);
+    document.getElementById('pasek').innerHTML = s.ss > 0 ? s.kw.map((k, i) => '<div style="width:' + (k / s.ss * 100) + '%;background:' + kol(i) + '">' + (k / s.ss > 0.08 ? Math.round(k) : '') + '</div>').join('') : '<div style="width:100%;background:var(--line);color:var(--ink)">wszystkie dni równe — suma 0</div>';
+    document.getElementById('pasek-opis').textContent = 'Suma pól ' + pl(s.ss) + ' ÷ ' + (s.n - ddof) + ' = ' + pl(s.war, 2) + ' min² (przeciętne pole). Największy kawałek paska ma dzień najdalej od średniej.';
+    document.getElementById('kod-bib').innerHTML = kodBib(s);
+    document.getElementById('kod-petla').innerHTML = kodPetla(s);
+    const zs = document.getElementById('zad-stan'), ok = Math.abs(s.sr - 25) <= 0.5 && Math.abs(s.std0 - 6) <= 0.3;
+    zs.textContent = (ok ? '✓ Udało się! ' : '') + 'średnia ' + pl(s.sr) + ' · odchylenie ' + pl(s.std0, 2);
+    zs.classList.toggle('ok', ok);
+  }
+
+  // przewidź → sprawdź
+  document.querySelectorAll('.opcje button').forEach(b => b.addEventListener('click', () => {
+    x = START.slice(); x[4] = 40; odswiez();
+    const s = staty(), r = (s.ss / s.n) / 13.6;
+    document.querySelectorAll('.opcje button').forEach(o => o.className = o.dataset.x === 'b' ? 'wybor-ok' : (o === b ? 'wybor-zle' : ''));
+    document.getElementById('werdykt').innerHTML = (b.dataset.x === 'b' ? '✓ Dobrze. ' : 'Nie tym razem. ') + 'Ustawiłem piątek na 40 minut: wariancja wzrosła z 13,6 do ' + pl(s.ss / s.n, 1) + ', czyli <b>' + pl(r, 1) + ' raza</b>. Sam piątkowy kwadrat ma teraz pole ' + pl(s.kw[4], 0) + '. Zobacz go na obrazku.';
+  }));
+  document.getElementById('dz-n').addEventListener('click', () => { ddof = 0; przyciski(); odswiez(); });
+  document.getElementById('dz-n1').addEventListener('click', () => { ddof = 1; przyciski(); odswiez(); });
+  document.getElementById('reset').addEventListener('click', () => { x = START.slice(); odswiez(); });
+  function przyciski() { document.getElementById('dz-n').setAttribute('aria-pressed', ddof === 0); document.getElementById('dz-n1').setAttribute('aria-pressed', ddof === 1); }
+
+  // podświetlanie części wzoru
+  const czesc = t => t && t.closest ? t.closest('[data-pokaz]') : null;
+  document.addEventListener('mouseover', ev => { const c = czesc(ev.target); root.dataset.hl = c ? c.dataset.pokaz : ''; });
+  document.addEventListener('click', ev => { const c = czesc(ev.target); if (c) root.dataset.hl = root.dataset.hl === c.dataset.pokaz ? '' : c.dataset.pokaz; });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', odswiez);
+  new MutationObserver(odswiez).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  odswiez();
+})();
+</script>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interaktywne Kompendium Pythona</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Spectral:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/monokai.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+
+<!-- CSS podzielony wg warstwy technicznej: motyw/kolory, ogolny uklad, panel lewy, panel srodkowy, wyszukiwarka -->
+<link rel="stylesheet" href="css/theme.css?v=336b9f064e">
+<link rel="stylesheet" href="css/layout.css?v=63354d81e5">
+<link rel="stylesheet" href="css/panel-lewy.css?v=2ad825c864">
+<link rel="stylesheet" href="css/panel-srodkowy.css?v=a053ce357b">
+<link rel="stylesheet" href="css/wyszukiwarka.css?v=2c29a38d8d">
+<link rel="stylesheet" href="css/lancuch.css?v=c02e669901">
+<link rel="stylesheet" href="css/krok-po-kroku.css?v=19462a1764">
+<link rel="stylesheet" href="css/co-jesli.css?v=69d3f8d2e3">
+<link rel="stylesheet" href="css/laboratorium.css?v=cd2c596e86">
+<link rel="stylesheet" href="css/ml-przewodnik.css?v=e16291196f">
+<link rel="stylesheet" href="css/zacznij-tutaj.css?v=dc2b5b7bdf">
+<link rel="stylesheet" href="css/opinia.css?v=88def546f8">
+<link rel="stylesheet" href="css/przewodnik.css?v=545f43f202">
+<link rel="stylesheet" href="css/klockarnia.css?v=ff3006cbd4">
+</head>
+<body>
+
+<div id="tab-nav">
+  <span class="brand">🐍 Kompendium</span>
+  <button type="button" id="toc-menu" aria-expanded="false" aria-controls="toc-panel" title="Spis treści / menu">☰</button>
+  <button class="tab-btn" data-tab="start">Zacznij tutaj</button>
+  <button class="tab-btn" data-tab="kompendium">Kompendium</button>
+  <button class="tab-btn" data-tab="leksykon">Leksykon</button>
+  <button class="tab-btn" data-tab="analiza" hidden>Analiza danych</button>
+  <button class="tab-btn" data-tab="pracownia">Pracownia</button>
+  <button class="tab-btn" data-tab="laboratorium">🔬 Laboratorium</button>
+  <span class="nav-lamanie" aria-hidden="true"></span>
+  <div id="pasek-szukaj" role="search">
+    <span class="ps-lupa" aria-hidden="true">🔍</span>
+    <input type="text" id="ps-input" autocomplete="off" spellcheck="false"
+      placeholder="Szukaj własnymi słowami — PL / EN, z literówką, kod albo błąd" aria-label="Szukaj w kompendium" />
+    <kbd class="ps-skrot" title="Skrót: klawisz / albo Ctrl+K">/</kbd>
+    <div id="ps-wyniki" hidden></div>
+  </div>
+  <div id="jezyk" aria-label="Język / Language">
+    <button type="button" class="jz-pl" aria-current="true" title="Polski">PL</button>
+    <span class="jz-kreska" aria-hidden="true">|</span>
+    <button type="button" class="jz-en" aria-describedby="jz-dymek" title="English">EN</button>
+    <div id="jz-dymek" role="tooltip" hidden>English version — coming soon<br><span>Wersja angielska w przygotowaniu</span></div>
+  </div>
+</div>
+<div id="status-bar" class="czeka">
+  <div class="dot"></div>
+  <span id="status-text">Python wystartuje przy pierwszym uruchomieniu kodu (jednorazowo, do minuty).</span>
+</div>
+
+<nav id="toc-panel"><div id="toc-list"></div></nav>
+
+<main>
+  <div class="page tab-page" id="page-start">
+    <div id="cells-start"></div>
+  </div>
+  <div class="page tab-page" id="page-kompendium">
+    <header class="masthead masthead-zdanie"><p><b>Kompendium</b> — tu zrozumiesz, <i>o co chodzi</i>: słowniki pojęć i parametrów, podstawy DS/ML i narzędzia pracy; gotowe funkcje z przykładami do uruchomienia są w Leksykonie.</p></header>
+    <div id="cells-kompendium"></div>
+  </div>
+  <div class="page tab-page" id="page-leksykon">
+    <header class="masthead masthead-zdanie"><p><b>Leksykon</b> — <i>szukam narzędzia</i>: funkcje, metody i modele z parametrami i przykładem do uruchomienia, pogrupowane jak praca z danymi.</p></header>
+    <div id="cells-leksykon"></div>
+  </div>
+  <div class="page tab-page" id="page-pracownia">
+    <header class="masthead masthead-zdanie"><p><b>Pracownia</b> — tu <i>ćwiczysz</i>: szukasz własnymi słowami, losujesz zadania i od razu sprawdzasz wynik.</p></header>
+    <div id="cells-pracownia"></div>
+  </div>
+  <div class="page tab-page" id="page-laboratorium">
+    <header class="masthead masthead-zdanie"><p><b>Laboratorium</b> — tu <i>się bawisz</i>: zmieniasz dane i ustawienia, a wykres, wzór i kod zmieniają się na żywo.</p></header>
+    <div id="cells-laboratorium"></div>
+  </div>
+  <div class="page tab-page" id="page-analiza">
+    <header class="masthead"><p>Analiza danych na realnym zbiorze — metryki, rankingi, trendy, korelacje i złączenia (pandas, SQL) na zbiorach game-sales i shop-receipts.</p></header>
+    <div id="cells-analiza"></div>
+  </div>
+</main>
+
+<!-- 20.12 (paczka D): pyodide.js (Python) NIE ładuje się już przy starcie — dociąga go js/python-runtime.js przy pierwszym użyciu Pythona. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>/* 20.12 (paczka D): cdnjs niedostępny (szkoła / firma) → te same biblioteki z drugiego CDN (jsdelivr) */
+(function () {
+  var J = 'https://cdn.jsdelivr.net/npm/', w = function (s) { document.write(s); };
+  if (!window.CodeMirror) {
+    w('<link rel="stylesheet" href="' + J + 'codemirror@5.65.16/lib/codemirror.min.css"><link rel="stylesheet" href="' + J + 'codemirror@5.65.16/theme/monokai.min.css">');
+    w('<script src="' + J + 'codemirror@5.65.16/lib/codemirror.min.js"><\/script><script src="' + J + 'codemirror@5.65.16/mode/python/python.min.js"><\/script>');
+  }
+  if (!window.katex) {
+    w('<link rel="stylesheet" href="' + J + 'katex@0.16.9/dist/katex.min.css">');
+    w('<script src="' + J + 'katex@0.16.9/dist/katex.min.js"><\/script><script src="' + J + 'katex@0.16.9/dist/contrib/auto-render.min.js"><\/script>');
+  }
+})();</script>
+<script src="js/edytor-zapas.js?v=4e4742ba15"></script>
+
+<!-- 1) DANE — kazdy Dzial/Czesc/Modul we wlasnym pliku. Kolejnosc miedzy nimi nie ma znaczenia. -->
+<!-- Manifest + prebudowany indeks wyszukiwarki + loader (leniwe ładowanie). Pliki danych data/*.js NIE są już ładowane statycznie — loader dociąga je per zakładka. -->
+<script src="data/wersja.js?v=7e1d847dcb23b9"></script>
+<script src="data/manifest.js?v=7e1d847dcb23b9"></script>
+<script>/* 29.11: antywirus (Norton) bywa, że zrywa manifest.js (ERR_CONNECTION_RESET) — bez niego nie ma lewego panelu; ponów 2 razy */
+if (!window.MANIFEST) { document.write('<script src="data/manifest.js?r=' + Date.now() + '"><\/script>'); document.write('<script>if (!window.MANIFEST) document.write(\'<script src="data/manifest.js?r=' + (Date.now() + 1) + '"><\\/script>\')<\/script>'); }</script>
+<script src="data/index-wyszukiwarki.js?v=7e1d847dcb23b9"></script>
+<script src="data/przekroje.js?v=7e1d847dcb23b9"></script>
+<script src="data/przekierowania.js?v=7e1d847dcb23b9"></script>
+<script src="data/czytanie.js?v=7e1d847dcb23b9"></script>
+<script src="data/zobacz-tez.js?v=7e1d847dcb23b9"></script>
+<script src="data/dopiski-auto.js?v=7e1d847dcb23b9"></script>
+<script src="data/modele-widok.js?v=7e1d847dcb23b9"></script>
+<script src="data/notatniki.js?v=7e1d847dcb23b9"></script>
+<script src="data/bazy/rejestr.js?v=7e1d847dcb23b9"></script>
+<script src="js/dla-innych.js?v=250a6e44c1"></script>
+<script src="data/bazy/schematy.js?v=7e1d847dcb23b9"></script>
+<!-- Pula zadań generatora „Bez AI” (Pracownia → Generuj zadanie): window.PULA_TEMATY + window.PULA_ZADAN -->
+<script>window.BUILD_V="7e1d847dcb23b9";</script>
+<!-- 20.12 (paczka D): słowniki EN (data/en/*, ~2 MB) wczytywane TYLKO w wersji EN — zmiana języka i tak przeładowuje stronę (js/jezyk.js).
+     Ten sam wybór języka co w js/jezyk.js: ?jezyk=en w adresie albo localStorage „kompendium-jezyk”. Nowy słownik EN = dopisz nazwę do listy. -->
+<script>(function () {
+  var en = false;
+  try { var m = /[?&]jezyk=(pl|en)\b/.exec(location.search); en = m ? m[1] === 'en' : localStorage.getItem('kompendium-jezyk') === 'en'; } catch (e) { }
+  window.EN_DOPISZ = function (lista) { if (en) lista.forEach(function (n) { document.write('<script src="data/en/' + n + '.js?v=7e1d847dcb23b9"><\/script>'); }); };
+  window.EN_DOPISZ(['indeks', 'ui', 'kod-teksty', 'ui-lab-matematyka', 'ui-lab-piaskownica', 'ui-lab-warsztat-ml', 'ui-lab-parametry', 'ui-pracownia', 'ui-lancuch',
+    'ui-zywe-wzory', 'ui-ml-przewodnik', 'ui-model-prosty', 'ui-domkniecie', 'ui-reszta', 'modele-widok']);
+})();</script>
+<script src="js/jezyk.js?v=29ddc14b60"></script>
+<script>window.EN_DOPISZ(['dane-domkniecie']);</script>
+<script src="js/loader.js?v=883dffca52"></script>
+
+<!-- 2) NARZEDZIA WSPOLNE -->
+<script src="js/utils.js?v=669344f23a"></script>
+<script src="js/lab-kolory.js?v=61a0de705e"></script>
+<script src="js/lab-kod.js?v=d8b0ce581b"></script>
+
+<!-- 3) LOGIKA PANELI (definicje funkcji, jeszcze nic sie nie wykonuje) -->
+<script src="js/panel-lewy.js?v=d5cde52f10"></script>
+<script src="js/panel-srodkowy.js?v=dcf3670f91"></script>
+
+<!-- 4) SILNIK PYTHONA (startuje wczytywanie Pyodide w tle, niezaleznie od reszty) -->
+<script src="js/python-runtime.js?v=e7ae42a8f2"></script>
+
+<!-- 5) APP — laczy dane w CELLS, inicjuje stan, renderuje start -->
+<script src="js/app.js?v=b9c0aab8c2"></script>
+<script src="js/krok-po-kroku.js?v=6cfe4df448"></script>
+<script src="js/filtr-analizy.js?v=486d694460"></script>
+<script src="js/nakladka.js?v=f938b25bad"></script>
+<script src="js/graf.js?v=dda1f0fda7"></script>
+<script src="js/co-jesli.js?v=ee20a049c0"></script>
+<script src="js/jeden-kod.js?v=c2de84f161"></script>
+<script src="js/model-prosty.js?v=860ca6b92d"></script>
+<script src="js/klockarnia-tresc.js?v=bdd3dfcdb9"></script>
+<script src="js/zywe-wzory.js?v=e26a843325"></script>
+<script src="js/zywe-wzory-rejestr.js?v=97c5723432"></script>
+<script src="js/zywe-wzory-2.js?v=4ec4da9612"></script>
+<script src="js/zywe-wzory-3.js?v=0fcddb44df"></script>
+<script src="js/zywe-wzory-4.js?v=5e419d83a6"></script>
+<script src="js/zywe-wzory-5.js?v=b10537f19f"></script>
+<script src="js/zywe-wzory-6.js?v=f5c46fe047"></script>
+<script src="js/zywe-wzory-7.js?v=a896367a5b"></script>
+<script src="js/zywe-wzory-8.js?v=f3a5af5c13"></script>
+<script src="js/zywe-wzory-9.js?v=b6a67764d2"></script>
+<script src="js/zywe-wzory-10.js?v=8b3cd1e293"></script>
+<script src="js/zywe-wzory-11.js?v=4305944b91"></script>
+<script src="js/rozbior.js?v=08c9aa262a"></script>
+<script src="js/slownik.js?v=1df51f0d74"></script>
+<script src="js/przewodnik.js?v=4448aa7f69"></script>
+<script src="js/zobacz-tez.js?v=7f748a0a3f"></script>
+<script src="js/lancuch.js?v=bdcae6c439"></script>
+
+<!-- 6) WYSZUKIWARKA — potrzebuje gotowego CELLS z app.js -->
+<script src="js/szukaj-silnik.js?v=61edb62427"></script>
+<script src="js/wyszukiwarka.js?v=735e751611"></script>
+<script src="js/nauka-log.js?v=8754063eeb"></script>
+<script src="js/wyszukiwarka-semantyczna.js?v=a6fdf34519"></script>
+<script src="js/pracownia.js?v=1d41024138"></script>
+<script src="js/raport.js?v=f383372329"></script>
+<script src="js/stan.js?v=9a8561c572"></script>
+<script src="js/kreator-wykresu.js?v=2837e2aaa6"></script>
+<script src="js/lab-piaskownica.js?v=8af6c97b84"></script>
+<script src="js/lab-warsztat-ml.js?v=2ac0912745"></script>
+<script src="js/lab-matematyka.js?v=08dd8a4858"></script>
+<script src="js/lab-parametry-dane.js?v=a3301ee802"></script>
+<script src="js/lab-parametry.js?v=95d816bc67"></script>
+<script src="js/klockarnia-def.js?v=ffef2de986"></script>
+<script src="js/klockarnia-class.js?v=9d2150a9c0"></script>
+<script src="js/klockarnia-model.js?v=ffa92dc34c"></script>
+<script src="js/klockarnia-podpowiedzi.js?v=29857bd48b"></script>
+<script src="js/lab-klockarnia.js?v=40b0871453"></script>
+<script src="js/laboratorium.js?v=e61ef3be84"></script>
+<script src="js/ml-przewodnik-dane.js?v=cd21f96f53"></script>
+<script src="js/ml-przewodnik.js?v=704f20d966"></script>
+<script src="js/uruchom-u-mnie.js?v=84d3f47f0d"></script>
+<script src="js/zacznij-tutaj.js?v=27f6386a6f"></script>
+<script src="js/opinia.js?v=2dc5612616"></script>
+
+</body>
+</html>

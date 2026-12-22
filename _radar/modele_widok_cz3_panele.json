@@ -1,0 +1,733 @@
+{
+ "min_samples": {
+  "krotko": "ilu sąsiadów (z sobą) potrzeba na rdzeń grupy",
+  "gdy_nie": {
+   "DBSCAN": "5 — rdzeń to punkt z co najmniej 5 sąsiadami w promieniu eps (licząc siebie).",
+   "HDBSCAN": "None — przyjmuje wartość min_cluster_size (domyślnie 5)."
+  },
+  "tez_w": [
+   [
+    "HDBSCAN",
+    "ta sama idea: jak ostrożnie liczyć gęstość (domyślnie = min_cluster_size)"
+   ],
+   [
+    "OPTICS",
+    "tak samo (domyślnie 5)"
+   ]
+  ],
+  "sterowanie_tytul": "🎛 Panel z hasła DBSCAN: DBSCAN na księżycach — zmieniasz eps i min_samples",
+  "sterowanie": {
+   "kontrolki": [
+    {
+     "param": "MO",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "DBSCAN",
+       "DBSCAN"
+      ],
+      [
+       "HDBSCAN",
+       "HDBSCAN"
+      ],
+      [
+       "AgglomerativeClustering",
+       "AgglomerativeClustering"
+      ]
+     ],
+     "wartosc": "DBSCAN",
+     "etykieta": "model"
+    },
+    {
+     "param": "E",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "0.1",
+       "0.1"
+      ],
+      [
+       "0.2",
+       "0.2"
+      ],
+      [
+       "0.3",
+       "0.3"
+      ],
+      [
+       "0.5 (domyślnie)",
+       "0.5"
+      ]
+     ],
+     "wartosc": "0.2",
+     "etykieta": "eps"
+    },
+    {
+     "param": "M",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "5 (domyślnie)",
+       "5"
+      ],
+      [
+       "15",
+       "15"
+      ]
+     ],
+     "wartosc": "5",
+     "etykieta": "min_samples"
+    },
+    {
+     "param": "D",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "cechy w tej samej skali",
+       "X"
+      ],
+      [
+       "druga cecha × 10 (bez skalowania)",
+       "X * [1, 10]"
+      ],
+      [
+       "× 10, potem StandardScaler",
+       "StandardScaler().fit_transform(X * [1, 10])"
+      ]
+     ],
+     "wartosc": "X",
+     "etykieta": "dane"
+    }
+   ],
+   "szablon": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import make_moons\nfrom sklearn.cluster import DBSCAN, HDBSCAN, AgglomerativeClustering\nfrom sklearn.preprocessing import StandardScaler\n\n# 1. Dane: dwa księżyce (200 punktów) + 5 dziwnych punktów z boku\nX, _ = make_moons(n_samples=200, noise=0.06, random_state=0)\nX = np.vstack([X, [[-1.0, 1.2], [2.2, 1.1], [0.5, -0.9], [2.4, -0.6], [-1.1, -0.5]]])\nX = {D}\n\n# 2. Model grupowania\nif \"{MO}\" == \"DBSCAN\":\n    model = DBSCAN(eps={E}, min_samples={M})\nelif \"{MO}\" == \"HDBSCAN\":\n    model = HDBSCAN()\nelse:\n    model = AgglomerativeClustering(n_clusters=2)\ngrupy = model.fit_predict(X)\n\n# 3. Wynik: ile grup, ile szumu (-1)\nliczba_grup = len(set(grupy) - {-1})\nszum = int((grupy == -1).sum())\nprint(\"grup:\", liczba_grup, \"| szum (-1):\", szum)\nplt.figure(figsize=(5, 3.4))\nplt.scatter(X[:, 0], X[:, 1], c=grupy, cmap=\"tab10\", s=12)\nplt.scatter(\n    X[grupy == -1, 0], X[grupy == -1, 1], c=\"black\", marker=\"x\", s=30, label=\"szum (-1)\"\n)\nplt.legend()\nplt.show()",
+   "dane": "_ks = np.r_[np.zeros(100), np.ones(100)]\n_X0, _y0 = make_moons(n_samples=200, noise=0.06, random_state=0)\n_zg = max(float((grupy[:200] == _y0).mean()), float((grupy[:200] == 1 - _y0).mean()))\n_zlapane = int((grupy[-5:] == -1).sum())\n_skala = '* [1, 10]' in \"\"\"{D}\"\"\" and 'Scaler' not in \"\"\"{D}\"\"\"\nif \"{MO}\" == \"AgglomerativeClustering\":\n    _o = 'AgglomerativeClustering(n_clusters=2) zawsze daje DOKŁADNIE 2 grupy i nie zna szumu — 5 dziwnych punktów też dostało grupę. '\n    _o += f'Zgodność z księżycami: <b>{_zg:.2f}</b> — ' + ('<span class=\"zle\">linkage=\"ward\" tnie księżyce jak KMeans</span> (szuka zwartych, okrągłych grup).' if _zg < 0.95 else 'dobrze.')\nelif liczba_grup == 2 and szum <= 8:\n    _o = f'✓ Dwie grupy (oba księżyce) i {szum} punktów szumu — złapane {_zlapane} z 5 dziwnych punktów.'\n    if \"{MO}\" == \"HDBSCAN\": _o += ' HDBSCAN nie potrzebował eps — sam sprawdził wiele promieni.'\nelif liczba_grup <= 1 and szum < 100:\n    _o = '<span class=\"zle\">Jedna grupa</span> — eps tak duży, że sąsiedzi przeskakują przerwę między księżycami i wszystko się skleja.'\nelif szum > 100:\n    _o = f'<span class=\"zle\">Większość to szum</span> ({szum} z 205) — w promieniu eps jest za mało sąsiadów (eps za mały albo min_samples za duże).'\nelse:\n    _o = f'<span class=\"zle\">Za dużo grup</span> ({liczba_grup}) i {szum} punktów szumu — księżyce porwane na kawałki' + (': eps za mały na te dane.' if \"{MO}\" == \"DBSCAN\" else '.')\nif _skala: _o += ' <span class=\"zle\">Cechy w różnych skalach</span>: druga oś jest 10 razy „dłuższa”, więc odległości w pionie liczą się 10 razy mocniej niż w poziomie — przed grupowaniem użyj StandardScaler.'\nelif 'Scaler' in \"\"\"{D}\"\"\" and \"{MO}\" == \"DBSCAN\": _o += ' Po StandardScaler obie cechy mają rozrzut 1 — eps liczy się w „odchyleniach”, więc dobra wartość jest inna niż na surowych danych.'\n_rys = {'opis': '<p>Kolory = grupy, czarne krzyżyki = szum (−1).</p><p>' + _o + '</p>', 'porownaj': {'grup': liczba_grup, 'szum (-1)': szum, 'zgodność z księżycami': round(_zg, 2)}}",
+   "pulapki": [
+    {
+     "etykieta": "domyślne eps=0.5",
+     "ustaw": {
+      "E": "0.5"
+     },
+     "uwaga": "eps=0.5 na księżycach: 1 grupa i 2 punkty szumu — promień jest większy niż przerwa między księżycami, więc sąsiedzi „przechodzą” na drugą stronę i wszystko się skleja. eps zależy od skali danych — nie ma dobrej wartości „z pudełka”."
+    },
+    {
+     "etykieta": "eps za mały",
+     "ustaw": {
+      "E": "0.1"
+     },
+     "uwaga": "eps=0.1: 18 grup i 60 punktów szumu — w tak małym promieniu mało kto ma 5 sąsiadów, więc księżyce rozpadają się na kawałki. eps dobierasz z wykresu k-odległości (NearestNeighbors) albo próbując kilku wartości."
+    },
+    {
+     "etykieta": "cechy bez skalowania",
+     "ustaw": {
+      "D": "X * [1, 10]"
+     },
+     "uwaga": "Druga cecha × 10: przy eps=0.2 tylko 2 małe grupy i 195 z 205 punktów to szum — w pionie odległości są 10 razy większe. Po StandardScaler (trzecia opcja danych) i eps=0.3 znów są 2 grupy i 5 punktów szumu."
+    }
+   ]
+  }
+ },
+ "quantile": {
+  "krotko": "który kwantyl przewidywać: 0.5 = mediana, 0.9 = „na zapas”",
+  "gdy_nie": {
+   "QuantileRegressor": "0.5 — mediana: połowa wyników pod linią, połowa nad."
+  },
+  "tez_w": [
+   [
+    "HistGradientBoostingRegressor",
+    "tak samo, ale tylko z loss=\"quantile\" (domyślnie None)"
+   ],
+   [
+    "DummyRegressor",
+    "tak samo, ze strategy=\"quantile\""
+   ],
+   [
+    "GradientBoostingRegressor",
+    "to samo pod nazwą alpha (z loss=\"quantile\")"
+   ]
+  ],
+  "sterowanie_tytul": "🎛 Panel z hasła QuantileRegressor: QuantileRegressor na czasach dostaw — zmieniasz quantile i alpha",
+  "sterowanie": {
+   "kontrolki": [
+    {
+     "param": "Q",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "0.1",
+       "0.1"
+      ],
+      [
+       "0.5 (domyślnie)",
+       "0.5"
+      ],
+      [
+       "0.9",
+       "0.9"
+      ]
+     ],
+     "wartosc": "0.9",
+     "etykieta": "quantile"
+    },
+    {
+     "param": "A",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "0 (bez kary)",
+       "0"
+      ],
+      [
+       "0.1",
+       "0.1"
+      ],
+      [
+       "1.0 (domyślnie)",
+       "1.0"
+      ]
+     ],
+     "wartosc": "0",
+     "etykieta": "alpha"
+    },
+    {
+     "param": "D",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "zwykłe dostawy",
+       "# zwykłe dane"
+      ],
+      [
+       "+ 2 bardzo spóźnione (+60 min)",
+       "minuty[:2] += 60  # 2 bardzo spóźnione dostawy"
+      ]
+     ],
+     "wartosc": "# zwykłe dane",
+     "etykieta": "dane"
+    }
+   ],
+   "szablon": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.linear_model import QuantileRegressor, LinearRegression\n\n# 1. Dane: 40 dostaw — odległość (km) i czas (min); im dalej, tym większy rozrzut\nrng = np.random.default_rng(0)\nkm = np.round(rng.uniform(1, 10, 40), 1)\nminuty = 10 + 3 * km + rng.exponential(1 + 0.8 * km)\n{D}\nX = km.reshape(-1, 1)\n\n# 2. Model: linia, pod którą wypada quantile · 100% dostaw\nmodel = QuantileRegressor(\n    quantile={Q},\n    alpha={A},\n)\nmodel.fit(X, minuty)\n\n# 3. Wynik\npod_linia = (minuty < model.predict(X)).mean()\nprint(\"nachylenie:\", model.coef_.round(2), \"| pod linią:\", f\"{pod_linia:.0%}\")\nprint(\"prognoza dla 5 km:\", model.predict([[5]]).round(1))\nsrednia = LinearRegression().fit(X, minuty)\nos_x = np.array([[1], [10]])\nplt.figure(figsize=(5, 3.4))\nplt.scatter(km, minuty, s=14)\nplt.plot(os_x, model.predict(os_x), color=\"#a8442f\", label=\"QuantileRegressor\")\nplt.plot(\n    os_x,\n    srednia.predict(os_x),\n    \"--\",\n    color=\"#b9b2a2\",\n    label=\"LinearRegression (średnia)\",\n)\nplt.xlabel(\"km\")\nplt.ylabel(\"minuty\")\nplt.legend()\nplt.show()",
+   "dane": "_p5 = float(model.predict([[5]])[0]); _s5 = float(srednia.predict([[5]])[0]); _q = {Q}\n_o = f'Pod linią wypada <b>{pod_linia:.0%}</b> dostaw (cel: {_q:.0%}). Prognoza dla 5 km: <b>{_p5:.1f} min</b>; LinearRegression (średnia): {_s5:.1f} min. '\nif abs(float(model.coef_[0])) < 1e-6:\n    _o += '<span class=\"zle\">Linia jest pozioma</span> (nachylenie 0) — kara alpha zjadła współczynnik: model mówi „tyle samo minut na 1 km i na 10 km”. Domyślne alpha=1.0 to za dużo; zwykle alpha=0.'\nelif _q == 0.5 and 'spóźnione' in \"\"\"{D}\"\"\":\n    _o += f'Mediana prawie nie drgnęła przez 2 skrajne dostawy, a średnia (LinearRegression) podskoczyła o {_s5 - _p5:.1f} min — przy wartościach odstających kwantyl 0.5 opisuje „typową” dostawę lepiej niż średnia.'\nelif _q == 0.9:\n    _o += 'Linia „na zapas”: obiecując ten czas, spóźnisz się tylko w ok. 1 dostawie na 10. Jest bardziej stroma niż mediana — dalekie dostawy mają większy rozrzut.'\nelif _q == 0.1:\n    _o += 'Linia „optymistyczna”: tylko 10% dostaw jest szybszych — tyle trwa dostawa, gdy wszystko idzie gładko.'\nelse:\n    _o += 'Mediana: połowa dostaw szybciej, połowa wolniej.'\n_rys = {'opis': '<p>Czerwona linia = QuantileRegressor, szara przerywana = LinearRegression (średnia).</p><p>' + _o + '</p>', 'porownaj': {'pod linią': f'{pod_linia:.0%}', 'prognoza 5 km': round(_p5, 1), 'nachylenie': round(float(model.coef_[0]), 2)}}",
+   "pulapki": [
+    {
+     "etykieta": "domyślne alpha=1.0",
+     "ustaw": {
+      "A": "1.0"
+     },
+     "uwaga": "Przy quantile=0.9 i domyślnym alpha=1.0 linia robi się pozioma: nachylenie 0, prognoza 44.5 min niezależnie od odległości (przy alpha=0: 36.1 min dla 5 km, nachylenie 4.91). W QuantileRegressor prawie zawsze pisz alpha=0."
+    },
+    {
+     "etykieta": "mediana a średnia",
+     "ustaw": {
+      "Q": "0.5",
+      "D": "minuty[:2] += 60  # 2 bardzo spóźnione dostawy"
+     },
+     "uwaga": "quantile=0.5 z 2 bardzo spóźnionymi dostawami: mediana dla 5 km zostaje 28.6 min, a LinearRegression (średnia) skacze do 33.1 min. Kilka skrajnych wyników ciągnie średnią — kwantyl 0.5 jest na nie odporny."
+    }
+   ]
+  }
+ },
+ "ngram_range": {
+  "krotko": "jakie kawałki liczyć: (1, 1) = słowa, (1, 2) = też pary słów",
+  "gdy_nie": {
+   "CountVectorizer": "(1, 1) — tylko pojedyncze słowa; „nie polecam” rozpada się na „nie” i „polecam”."
+  },
+  "tez_w": [
+   [
+    "TfidfVectorizer",
+    "tak samo"
+   ],
+   [
+    "HashingVectorizer",
+    "tak samo"
+   ]
+  ],
+  "sterowanie_tytul": "🎛 Panel z hasła CountVectorizer: CountVectorizer na 4 opiniach",
+  "sterowanie": {
+   "kontrolki": [
+    {
+     "param": "W",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "CountVectorizer",
+       "CountVectorizer"
+      ],
+      [
+       "TfidfVectorizer",
+       "TfidfVectorizer"
+      ]
+     ],
+     "wartosc": "CountVectorizer",
+     "etykieta": "wektoryzator"
+    },
+    {
+     "param": "N",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "(1, 1) (domyślnie)",
+       "(1, 1)"
+      ],
+      [
+       "(1, 2)",
+       "(1, 2)"
+      ]
+     ],
+     "wartosc": "(1, 2)",
+     "etykieta": "ngram_range"
+    },
+    {
+     "param": "M",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "1 (domyślnie)",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "wartosc": "1",
+     "etykieta": "min_df"
+    },
+    {
+     "param": "L",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "True (domyślnie)",
+       "True"
+      ],
+      [
+       "False",
+       "False"
+      ]
+     ],
+     "wartosc": "True",
+     "etykieta": "lowercase"
+    },
+    {
+     "param": "S",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "None (domyślnie)",
+       "None"
+      ],
+      [
+       "\"english\"",
+       "\"english\""
+      ]
+     ],
+     "wartosc": "None",
+     "etykieta": "stop_words"
+    }
+   ],
+   "szablon": "import pandas as pd\nfrom sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer\n\n# 1. Dane: 4 opinie klientów\nopinie = [\n    \"Super szybka dostawa\",\n    \"dostawa wolna i droga\",\n    \"Nie polecam\",\n    \"Polecam, to super\",\n]\n\n# 2. Słownik słów i liczenie\nwektoryzator = {W}(\n    ngram_range={N},\n    min_df={M},\n    lowercase={L},\n    stop_words={S},\n)\nmacierz = wektoryzator.fit_transform(opinie)\n\n# 3. Wynik: wiersz = słowo ze słownika, kolumna = numer opinii (1–4)\nprint(\"słów w słowniku:\", len(wektoryzator.vocabulary_))\ntabela = pd.DataFrame(\n    macierz.toarray().round(2).T,\n    index=wektoryzator.get_feature_names_out(),\n    columns=[1, 2, 3, 4],\n)\ntabela",
+   "dane": "_v = list(wektoryzator.get_feature_names_out()); _n = len(_v)\n_o = f'Słownik: <b>{_n}</b> słów (wierszy tabeli). '\nif {M} == 2:\n    _o += f'min_df=2 zostawił tylko słowa z co najmniej 2 opinii ({\", \".join(_v)}) — przy 4 opiniach zostało prawie nic, „nie” też wypadło. '\nelif 'nie polecam' in _v:\n    _o += '✓ Para „nie polecam” jest osobnym wierszem — model odróżni krytykę (op. 3) od pochwały (op. 4). '\nelif 'nie' in _v:\n    _o += '<span class=\"zle\">„nie” i „polecam” to osobne wiersze</span> — opinie 3 i 4 mają tak samo polecam = 1; z pojedynczych słów model nie wie, że op. 3 to krytyka. Pomaga ngram_range=(1, 2). '\n_pary = sorted({s for s in _v if s != s.lower() and s.lower() in _v})\nif not {L} and _pary:\n    _o += '<span class=\"zle\">' + ', '.join(f'„{s}” i „{s.lower()}”' for s in _pary) + ' to osobne wiersze</span> — przy lowercase=False to samo słowo jest liczone dwa razy. '\nif {S} == \"english\":\n    _o += '<span class=\"zle\">stop_words=\"english\" usunął „to”</span> (to angielskie słowo!), a polskich „nie” czy „i” nie zna. Dla polskiego podaj własną listę: stop_words=[\"i\", \"to\"]. '\nif \"{W}\" == \"TfidfVectorizer\":\n    _o += 'TfidfVectorizer: słowa obecne w wielu opiniach (np. „dostawa”) mają małe wagi, rzadkie i charakterystyczne — większe; każdy wiersz ma długość 1. '\n_o += 'Jednoliterowe „i” (op. 2) nie trafia do słownika nigdy — domyślny token_pattern bierze słowa od 2 liter.'\n_rys = {'opis': '<p>' + _o + '</p>', 'porownaj': {'słów w słowniku': _n, '„nie polecam” osobno': 'tak' if 'nie polecam' in _v else 'nie', '„dostawa” w opinii 1': round(float(tabela.loc['dostawa', 1]), 2) if 'dostawa' in tabela.index else '—'}}",
+   "pulapki": [
+    {
+     "etykieta": "pojedyncze słowa",
+     "ustaw": {
+      "N": "(1, 1)"
+     },
+     "uwaga": "ngram_range=(1, 1): słownik ma 8 słów, ale „nie” i „polecam” to osobne wiersze — op. 3 („Nie polecam”) i op. 4 („Polecam, to super”) mają tak samo polecam = 1. Z parami słów (1, 2) „nie polecam” staje się osobnym wierszem (15 wierszy)."
+    },
+    {
+     "etykieta": "lowercase=False",
+     "ustaw": {
+      "L": "False"
+     },
+     "uwaga": "Bez zamiany na małe litery „Polecam” (op. 4) i „polecam” (op. 3) to dwa różne wiersze, podobnie „Super” i „super” (15 → 17 wierszy) — model uczy się dwa razy tego samego słowa i każde ma mniej przykładów."
+    },
+    {
+     "etykieta": "stop_words=\"english\"",
+     "ustaw": {
+      "S": "\"english\""
+     },
+     "uwaga": "Wbudowana lista jest angielska: usunęła tylko „to” (op. 4 — angielskie słowo!), a polskie „i”, „nie” zostały (15 → 13 wierszy, pojawiła się sztuczna para „polecam super”). Dla polskiego podaj własną listę i uważaj na „nie” — wyrzucone przeczenie odwraca sens opinii."
+    }
+   ],
+   "uklad_auto": true
+  }
+ },
+ "min_df": {
+  "krotko": "w ilu tekstach słowo musi być, żeby trafić do słownika",
+  "gdy_nie": {
+   "CountVectorizer": "1 — każde słowo, nawet z jednej opinii (także literówki)."
+  },
+  "tez_w": [
+   [
+    "TfidfVectorizer",
+    "tak samo"
+   ]
+  ],
+  "sterowanie_tytul": "🎛 Panel z hasła CountVectorizer: CountVectorizer na 4 opiniach",
+  "sterowanie": {
+   "kontrolki": [
+    {
+     "param": "W",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "CountVectorizer",
+       "CountVectorizer"
+      ],
+      [
+       "TfidfVectorizer",
+       "TfidfVectorizer"
+      ]
+     ],
+     "wartosc": "CountVectorizer",
+     "etykieta": "wektoryzator"
+    },
+    {
+     "param": "N",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "(1, 1) (domyślnie)",
+       "(1, 1)"
+      ],
+      [
+       "(1, 2)",
+       "(1, 2)"
+      ]
+     ],
+     "wartosc": "(1, 2)",
+     "etykieta": "ngram_range"
+    },
+    {
+     "param": "M",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "1 (domyślnie)",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "wartosc": "1",
+     "etykieta": "min_df"
+    },
+    {
+     "param": "L",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "True (domyślnie)",
+       "True"
+      ],
+      [
+       "False",
+       "False"
+      ]
+     ],
+     "wartosc": "True",
+     "etykieta": "lowercase"
+    },
+    {
+     "param": "S",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "None (domyślnie)",
+       "None"
+      ],
+      [
+       "\"english\"",
+       "\"english\""
+      ]
+     ],
+     "wartosc": "None",
+     "etykieta": "stop_words"
+    }
+   ],
+   "szablon": "import pandas as pd\nfrom sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer\n\n# 1. Dane: 4 opinie klientów\nopinie = [\n    \"Super szybka dostawa\",\n    \"dostawa wolna i droga\",\n    \"Nie polecam\",\n    \"Polecam, to super\",\n]\n\n# 2. Słownik słów i liczenie\nwektoryzator = {W}(\n    ngram_range={N},\n    min_df={M},\n    lowercase={L},\n    stop_words={S},\n)\nmacierz = wektoryzator.fit_transform(opinie)\n\n# 3. Wynik: wiersz = słowo ze słownika, kolumna = numer opinii (1–4)\nprint(\"słów w słowniku:\", len(wektoryzator.vocabulary_))\ntabela = pd.DataFrame(\n    macierz.toarray().round(2).T,\n    index=wektoryzator.get_feature_names_out(),\n    columns=[1, 2, 3, 4],\n)\ntabela",
+   "dane": "_v = list(wektoryzator.get_feature_names_out()); _n = len(_v)\n_o = f'Słownik: <b>{_n}</b> słów (wierszy tabeli). '\nif {M} == 2:\n    _o += f'min_df=2 zostawił tylko słowa z co najmniej 2 opinii ({\", \".join(_v)}) — przy 4 opiniach zostało prawie nic, „nie” też wypadło. '\nelif 'nie polecam' in _v:\n    _o += '✓ Para „nie polecam” jest osobnym wierszem — model odróżni krytykę (op. 3) od pochwały (op. 4). '\nelif 'nie' in _v:\n    _o += '<span class=\"zle\">„nie” i „polecam” to osobne wiersze</span> — opinie 3 i 4 mają tak samo polecam = 1; z pojedynczych słów model nie wie, że op. 3 to krytyka. Pomaga ngram_range=(1, 2). '\n_pary = sorted({s for s in _v if s != s.lower() and s.lower() in _v})\nif not {L} and _pary:\n    _o += '<span class=\"zle\">' + ', '.join(f'„{s}” i „{s.lower()}”' for s in _pary) + ' to osobne wiersze</span> — przy lowercase=False to samo słowo jest liczone dwa razy. '\nif {S} == \"english\":\n    _o += '<span class=\"zle\">stop_words=\"english\" usunął „to”</span> (to angielskie słowo!), a polskich „nie” czy „i” nie zna. Dla polskiego podaj własną listę: stop_words=[\"i\", \"to\"]. '\nif \"{W}\" == \"TfidfVectorizer\":\n    _o += 'TfidfVectorizer: słowa obecne w wielu opiniach (np. „dostawa”) mają małe wagi, rzadkie i charakterystyczne — większe; każdy wiersz ma długość 1. '\n_o += 'Jednoliterowe „i” (op. 2) nie trafia do słownika nigdy — domyślny token_pattern bierze słowa od 2 liter.'\n_rys = {'opis': '<p>' + _o + '</p>', 'porownaj': {'słów w słowniku': _n, '„nie polecam” osobno': 'tak' if 'nie polecam' in _v else 'nie', '„dostawa” w opinii 1': round(float(tabela.loc['dostawa', 1]), 2) if 'dostawa' in tabela.index else '—'}}",
+   "pulapki": [
+    {
+     "etykieta": "pojedyncze słowa",
+     "ustaw": {
+      "N": "(1, 1)"
+     },
+     "uwaga": "ngram_range=(1, 1): słownik ma 8 słów, ale „nie” i „polecam” to osobne wiersze — op. 3 („Nie polecam”) i op. 4 („Polecam, to super”) mają tak samo polecam = 1. Z parami słów (1, 2) „nie polecam” staje się osobnym wierszem (15 wierszy)."
+    },
+    {
+     "etykieta": "lowercase=False",
+     "ustaw": {
+      "L": "False"
+     },
+     "uwaga": "Bez zamiany na małe litery „Polecam” (op. 4) i „polecam” (op. 3) to dwa różne wiersze, podobnie „Super” i „super” (15 → 17 wierszy) — model uczy się dwa razy tego samego słowa i każde ma mniej przykładów."
+    },
+    {
+     "etykieta": "stop_words=\"english\"",
+     "ustaw": {
+      "S": "\"english\""
+     },
+     "uwaga": "Wbudowana lista jest angielska: usunęła tylko „to” (op. 4 — angielskie słowo!), a polskie „i”, „nie” zostały (15 → 13 wierszy, pojawiła się sztuczna para „polecam super”). Dla polskiego podaj własną listę i uważaj na „nie” — wyrzucone przeczenie odwraca sens opinii."
+    }
+   ],
+   "uklad_auto": true
+  }
+ },
+ "stop_words": {
+  "krotko": "słowa do wyrzucenia: None, \"english\" (tylko angielskie!) albo własna lista",
+  "gdy_nie": {
+   "CountVectorizer": "None — nic nie jest wyrzucane."
+  },
+  "tez_w": [
+   [
+    "TfidfVectorizer",
+    "tak samo"
+   ]
+  ],
+  "sterowanie_tytul": "🎛 Panel z hasła CountVectorizer: CountVectorizer na 4 opiniach",
+  "sterowanie": {
+   "kontrolki": [
+    {
+     "param": "W",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "CountVectorizer",
+       "CountVectorizer"
+      ],
+      [
+       "TfidfVectorizer",
+       "TfidfVectorizer"
+      ]
+     ],
+     "wartosc": "CountVectorizer",
+     "etykieta": "wektoryzator"
+    },
+    {
+     "param": "N",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "(1, 1) (domyślnie)",
+       "(1, 1)"
+      ],
+      [
+       "(1, 2)",
+       "(1, 2)"
+      ]
+     ],
+     "wartosc": "(1, 2)",
+     "etykieta": "ngram_range"
+    },
+    {
+     "param": "M",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "1 (domyślnie)",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "wartosc": "1",
+     "etykieta": "min_df"
+    },
+    {
+     "param": "L",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "True (domyślnie)",
+       "True"
+      ],
+      [
+       "False",
+       "False"
+      ]
+     ],
+     "wartosc": "True",
+     "etykieta": "lowercase"
+    },
+    {
+     "param": "S",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "None (domyślnie)",
+       "None"
+      ],
+      [
+       "\"english\"",
+       "\"english\""
+      ]
+     ],
+     "wartosc": "None",
+     "etykieta": "stop_words"
+    }
+   ],
+   "szablon": "import pandas as pd\nfrom sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer\n\n# 1. Dane: 4 opinie klientów\nopinie = [\n    \"Super szybka dostawa\",\n    \"dostawa wolna i droga\",\n    \"Nie polecam\",\n    \"Polecam, to super\",\n]\n\n# 2. Słownik słów i liczenie\nwektoryzator = {W}(\n    ngram_range={N},\n    min_df={M},\n    lowercase={L},\n    stop_words={S},\n)\nmacierz = wektoryzator.fit_transform(opinie)\n\n# 3. Wynik: wiersz = słowo ze słownika, kolumna = numer opinii (1–4)\nprint(\"słów w słowniku:\", len(wektoryzator.vocabulary_))\ntabela = pd.DataFrame(\n    macierz.toarray().round(2).T,\n    index=wektoryzator.get_feature_names_out(),\n    columns=[1, 2, 3, 4],\n)\ntabela",
+   "dane": "_v = list(wektoryzator.get_feature_names_out()); _n = len(_v)\n_o = f'Słownik: <b>{_n}</b> słów (wierszy tabeli). '\nif {M} == 2:\n    _o += f'min_df=2 zostawił tylko słowa z co najmniej 2 opinii ({\", \".join(_v)}) — przy 4 opiniach zostało prawie nic, „nie” też wypadło. '\nelif 'nie polecam' in _v:\n    _o += '✓ Para „nie polecam” jest osobnym wierszem — model odróżni krytykę (op. 3) od pochwały (op. 4). '\nelif 'nie' in _v:\n    _o += '<span class=\"zle\">„nie” i „polecam” to osobne wiersze</span> — opinie 3 i 4 mają tak samo polecam = 1; z pojedynczych słów model nie wie, że op. 3 to krytyka. Pomaga ngram_range=(1, 2). '\n_pary = sorted({s for s in _v if s != s.lower() and s.lower() in _v})\nif not {L} and _pary:\n    _o += '<span class=\"zle\">' + ', '.join(f'„{s}” i „{s.lower()}”' for s in _pary) + ' to osobne wiersze</span> — przy lowercase=False to samo słowo jest liczone dwa razy. '\nif {S} == \"english\":\n    _o += '<span class=\"zle\">stop_words=\"english\" usunął „to”</span> (to angielskie słowo!), a polskich „nie” czy „i” nie zna. Dla polskiego podaj własną listę: stop_words=[\"i\", \"to\"]. '\nif \"{W}\" == \"TfidfVectorizer\":\n    _o += 'TfidfVectorizer: słowa obecne w wielu opiniach (np. „dostawa”) mają małe wagi, rzadkie i charakterystyczne — większe; każdy wiersz ma długość 1. '\n_o += 'Jednoliterowe „i” (op. 2) nie trafia do słownika nigdy — domyślny token_pattern bierze słowa od 2 liter.'\n_rys = {'opis': '<p>' + _o + '</p>', 'porownaj': {'słów w słowniku': _n, '„nie polecam” osobno': 'tak' if 'nie polecam' in _v else 'nie', '„dostawa” w opinii 1': round(float(tabela.loc['dostawa', 1]), 2) if 'dostawa' in tabela.index else '—'}}",
+   "pulapki": [
+    {
+     "etykieta": "pojedyncze słowa",
+     "ustaw": {
+      "N": "(1, 1)"
+     },
+     "uwaga": "ngram_range=(1, 1): słownik ma 8 słów, ale „nie” i „polecam” to osobne wiersze — op. 3 („Nie polecam”) i op. 4 („Polecam, to super”) mają tak samo polecam = 1. Z parami słów (1, 2) „nie polecam” staje się osobnym wierszem (15 wierszy)."
+    },
+    {
+     "etykieta": "lowercase=False",
+     "ustaw": {
+      "L": "False"
+     },
+     "uwaga": "Bez zamiany na małe litery „Polecam” (op. 4) i „polecam” (op. 3) to dwa różne wiersze, podobnie „Super” i „super” (15 → 17 wierszy) — model uczy się dwa razy tego samego słowa i każde ma mniej przykładów."
+    },
+    {
+     "etykieta": "stop_words=\"english\"",
+     "ustaw": {
+      "S": "\"english\""
+     },
+     "uwaga": "Wbudowana lista jest angielska: usunęła tylko „to” (op. 4 — angielskie słowo!), a polskie „i”, „nie” zostały (15 → 13 wierszy, pojawiła się sztuczna para „polecam super”). Dla polskiego podaj własną listę i uważaj na „nie” — wyrzucone przeczenie odwraca sens opinii."
+    }
+   ],
+   "uklad_auto": true
+  }
+ },
+ "lowercase": {
+  "krotko": "True = „Dostawa” i „dostawa” to to samo słowo",
+  "gdy_nie": {
+   "CountVectorizer": "True — wszystko zamieniane na małe litery."
+  },
+  "tez_w": [
+   [
+    "TfidfVectorizer",
+    "tak samo"
+   ],
+   [
+    "HashingVectorizer",
+    "tak samo"
+   ]
+  ],
+  "sterowanie_tytul": "🎛 Panel z hasła CountVectorizer: CountVectorizer na 4 opiniach",
+  "sterowanie": {
+   "kontrolki": [
+    {
+     "param": "W",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "CountVectorizer",
+       "CountVectorizer"
+      ],
+      [
+       "TfidfVectorizer",
+       "TfidfVectorizer"
+      ]
+     ],
+     "wartosc": "CountVectorizer",
+     "etykieta": "wektoryzator"
+    },
+    {
+     "param": "N",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "(1, 1) (domyślnie)",
+       "(1, 1)"
+      ],
+      [
+       "(1, 2)",
+       "(1, 2)"
+      ]
+     ],
+     "wartosc": "(1, 2)",
+     "etykieta": "ngram_range"
+    },
+    {
+     "param": "M",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "1 (domyślnie)",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "wartosc": "1",
+     "etykieta": "min_df"
+    },
+    {
+     "param": "L",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "True (domyślnie)",
+       "True"
+      ],
+      [
+       "False",
+       "False"
+      ]
+     ],
+     "wartosc": "True",
+     "etykieta": "lowercase"
+    },
+    {
+     "param": "S",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "None (domyślnie)",
+       "None"
+      ],
+      [
+       "\"english\"",
+       "\"english\""
+      ]
+     ],
+     "wartosc": "None",
+     "etykieta": "stop_words"
+    }
+   ],
+   "szablon": "import pandas as pd\nfrom sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer\n\n# 1. Dane: 4 opinie klientów\nopinie = [\n    \"Super szybka dostawa\",\n    \"dostawa wolna i droga\",\n    \"Nie polecam\",\n    \"Polecam, to super\",\n]\n\n# 2. Słownik słów i liczenie\nwektoryzator = {W}(\n    ngram_range={N},\n    min_df={M},\n    lowercase={L},\n    stop_words={S},\n)\nmacierz = wektoryzator.fit_transform(opinie)\n\n# 3. Wynik: wiersz = słowo ze słownika, kolumna = numer opinii (1–4)\nprint(\"słów w słowniku:\", len(wektoryzator.vocabulary_))\ntabela = pd.DataFrame(\n    macierz.toarray().round(2).T,\n    index=wektoryzator.get_feature_names_out(),\n    columns=[1, 2, 3, 4],\n)\ntabela",
+   "dane": "_v = list(wektoryzator.get_feature_names_out()); _n = len(_v)\n_o = f'Słownik: <b>{_n}</b> słów (wierszy tabeli). '\nif {M} == 2:\n    _o += f'min_df=2 zostawił tylko słowa z co najmniej 2 opinii ({\", \".join(_v)}) — przy 4 opiniach zostało prawie nic, „nie” też wypadło. '\nelif 'nie polecam' in _v:\n    _o += '✓ Para „nie polecam” jest osobnym wierszem — model odróżni krytykę (op. 3) od pochwały (op. 4). '\nelif 'nie' in _v:\n    _o += '<span class=\"zle\">„nie” i „polecam” to osobne wiersze</span> — opinie 3 i 4 mają tak samo polecam = 1; z pojedynczych słów model nie wie, że op. 3 to krytyka. Pomaga ngram_range=(1, 2). '\n_pary = sorted({s for s in _v if s != s.lower() and s.lower() in _v})\nif not {L} and _pary:\n    _o += '<span class=\"zle\">' + ', '.join(f'„{s}” i „{s.lower()}”' for s in _pary) + ' to osobne wiersze</span> — przy lowercase=False to samo słowo jest liczone dwa razy. '\nif {S} == \"english\":\n    _o += '<span class=\"zle\">stop_words=\"english\" usunął „to”</span> (to angielskie słowo!), a polskich „nie” czy „i” nie zna. Dla polskiego podaj własną listę: stop_words=[\"i\", \"to\"]. '\nif \"{W}\" == \"TfidfVectorizer\":\n    _o += 'TfidfVectorizer: słowa obecne w wielu opiniach (np. „dostawa”) mają małe wagi, rzadkie i charakterystyczne — większe; każdy wiersz ma długość 1. '\n_o += 'Jednoliterowe „i” (op. 2) nie trafia do słownika nigdy — domyślny token_pattern bierze słowa od 2 liter.'\n_rys = {'opis': '<p>' + _o + '</p>', 'porownaj': {'słów w słowniku': _n, '„nie polecam” osobno': 'tak' if 'nie polecam' in _v else 'nie', '„dostawa” w opinii 1': round(float(tabela.loc['dostawa', 1]), 2) if 'dostawa' in tabela.index else '—'}}",
+   "pulapki": [
+    {
+     "etykieta": "pojedyncze słowa",
+     "ustaw": {
+      "N": "(1, 1)"
+     },
+     "uwaga": "ngram_range=(1, 1): słownik ma 8 słów, ale „nie” i „polecam” to osobne wiersze — op. 3 („Nie polecam”) i op. 4 („Polecam, to super”) mają tak samo polecam = 1. Z parami słów (1, 2) „nie polecam” staje się osobnym wierszem (15 wierszy)."
+    },
+    {
+     "etykieta": "lowercase=False",
+     "ustaw": {
+      "L": "False"
+     },
+     "uwaga": "Bez zamiany na małe litery „Polecam” (op. 4) i „polecam” (op. 3) to dwa różne wiersze, podobnie „Super” i „super” (15 → 17 wierszy) — model uczy się dwa razy tego samego słowa i każde ma mniej przykładów."
+    },
+    {
+     "etykieta": "stop_words=\"english\"",
+     "ustaw": {
+      "S": "\"english\""
+     },
+     "uwaga": "Wbudowana lista jest angielska: usunęła tylko „to” (op. 4 — angielskie słowo!), a polskie „i”, „nie” zostały (15 → 13 wierszy, pojawiła się sztuczna para „polecam super”). Dla polskiego podaj własną listę i uważaj na „nie” — wyrzucone przeczenie odwraca sens opinii."
+    }
+   ],
+   "uklad_auto": true
+  }
+ }
+}

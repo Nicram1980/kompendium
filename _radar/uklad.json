@@ -1,0 +1,104 @@
+{
+"pliki": {
+ "01": ["podstawy","wbudowane","typy","warunki","petle","sekwencje","tekst","fstringi","lista","krotka","zbior","slownik"],
+ "02": ["funkcje","comprehensions","wyjatki","moduly"],
+ "03": ["klasy"]
+},
+"grupy": {
+ "podstawy": {"title":"Podstawy","koncepty":[
+   ["podstawowe-typy-danych",["podstawowe-typy-danych-1","podstawowe-typy-danych-2","podstawowe-typy-danych-3","podstawowe-typy-danych-4"]],
+   ["operatory-arytmetyczne",["operatory-arytmetyczne-1","operatory-arytmetyczne-2","operatory-arytmetyczne-3","operatory-arytmetyczne-4","operatory-arytmetyczne-5"]],
+   ["operatory-porownania-i-logiczne",["operatory-porownania-i-logiczne-1","instrukcje-warunkowe-if-elif-else-4","operatory-porownania-i-logiczne-2","operatory-porownania-i-logiczne-3","operatory-porownania-i-logiczne-4"]],
+   ["lex-py-k-nic",["kw-pass","py-none"]]]},
+ "wbudowane": {"title":"Funkcje wbudowane","koncepty":[
+   ["funkcje-wbudowane-podstawowe",["funkcje-wbudowane-podstawowe-1","funkcje-wbudowane-podstawowe-9","funkcje-wbudowane-podstawowe-10"]],
+   ["lex-py-k-typ-rozmiar",["funkcje-wbudowane-podstawowe-5","funkcje-wbudowane-podstawowe-2"]],
+   ["lex-py-k-liczby",["modul-math-i-funkcje-wbudowane-1","modul-math-i-funkcje-wbudowane-3","modul-math-i-funkcje-wbudowane-2","tworzenie-i-laczenie-slownikow-5","funkcje-wbudowane-podstawowe-3"]],
+   ["lex-py-k-ciagi",["funkcje-wbudowane-podstawowe-4","petla-for-i-iteracja-po-kolekcjach-2","petla-for-i-iteracja-po-kolekcjach-3","py-reversed"]],
+   ["agregaty-logiczne-any-all",["agregaty-logiczne-any-all-1","agregaty-logiczne-any-all-2"]],
+   ["przetwarzanie-serii-danych-map-oraz-filter",["funkcje-wbudowane-podstawowe-6","przetwarzanie-serii-danych-map-oraz-filter-1","przetwarzanie-serii-danych-map-oraz-filter-2"]]]},
+ "typy": {"title":"Tworzenie i zamiana typów","koncepty":[
+   ["rzutowanie-typow-casting",["rzutowanie-typow-casting-1","rzutowanie-typow-casting-2","rzutowanie-typow-casting-3","rzutowanie-typow-casting-4"]],
+   ["lex-py-k-tworzenie-kolekcji",["funkcje-wbudowane-podstawowe-7","krotki-tuples-struktury-niezmienne-4","tworzenie-i-laczenie-slownikow-1"]]]},
+ "warunki": {"title":"Warunki","koncepty":[
+   ["instrukcje-warunkowe-if-elif-else",["instrukcje-warunkowe-if-elif-else-1","instrukcje-warunkowe-if-elif-else-2","instrukcje-warunkowe-if-elif-else-3","instrukcje-warunkowe-if-elif-else-5"]]]},
+ "petle": {"title":"Pętle","koncepty":[
+   ["petla-for-i-iteracja-po-kolekcjach",["petla-for-i-iteracja-po-kolekcjach-1","py-porownanie-z-poprzednim"]],
+   ["petla-while",["petla-while-1","petla-while-2"]],
+   ["slowa-sterujace-petla",["kw-break","kw-continue"]],
+   ["zagniezdzone-petle",["zagniezdzone-petle-1"]]]},
+ "sekwencje": {"title":"Operacje na sekwencjach","koncepty":[
+   ["indeksowanie-i-wycinanie-slicing",["indeksowanie-i-wycinanie-slicing-1","indeksowanie-i-wycinanie-slicing-2","indeksowanie-i-wycinanie-slicing-3"]],
+   ["podstawowe-operacje-i-dlugosc",["podstawowe-operacje-i-dlugosc-2","podstawowe-operacje-i-dlugosc-3","testowanie-zawartosci-napisu-1","porzadkowanie-i-wyszukiwanie-w-liscie-3","porzadkowanie-i-wyszukiwanie-w-liscie-4"]],
+   ["lex-py-k-rozpakowanie",["krotki-tuples-struktury-niezmienne-2","krotki-w-praktyce-1","krotki-w-praktyce-2"]]]},
+ "tekst": {"title":"Tekst (str) — metody","koncepty":[
+   ["metody-czyszczenia-i-transformacji-tekstu",["metody-czyszczenia-i-transformacji-tekstu-1","metody-czyszczenia-i-transformacji-tekstu-5","metody-czyszczenia-i-transformacji-tekstu-2","metody-czyszczenia-i-transformacji-tekstu-6","metody-czyszczenia-i-transformacji-tekstu-7","metody-czyszczenia-i-transformacji-tekstu-3","metody-czyszczenia-i-transformacji-tekstu-4"]],
+   ["dzielenie-i-laczenie-split-join",["dzielenie-i-laczenie-split-join-1","dzielenie-i-laczenie-split-join-2"]],
+   ["testowanie-zawartosci-napisu",["podstawowe-operacje-i-dlugosc-4","testowanie-zawartosci-napisu-2","testowanie-zawartosci-napisu-3","testowanie-zawartosci-napisu-4","testowanie-zawartosci-napisu-5","testowanie-zawartosci-napisu-6"]]]},
+ "fstringi": {"title":"Tekst — f-stringi (formatowanie)","koncepty":[
+   ["nowoczesne-formatowanie-f-stringi",["nowoczesne-formatowanie-f-stringi-1","nowoczesne-formatowanie-f-stringi-2","nowoczesne-formatowanie-f-stringi-3","nowoczesne-formatowanie-f-stringi-4","nowoczesne-formatowanie-f-stringi-5","nowoczesne-formatowanie-f-stringi-9","nowoczesne-formatowanie-f-stringi-8","nowoczesne-formatowanie-f-stringi-7","nowoczesne-formatowanie-f-stringi-10","nowoczesne-formatowanie-f-stringi-6"]]]},
+ "lista": {"title":"Lista (list)","koncepty":[
+   ["dodawanie-danych-do-listy",["dodawanie-danych-do-listy-1","dodawanie-danych-do-listy-2","dodawanie-danych-do-listy-4","dodawanie-danych-do-listy-3"]],
+   ["usuwanie-danych-z-listy",["usuwanie-danych-z-listy-1","usuwanie-danych-z-listy-2","usuwanie-danych-z-listy-3","usuwanie-danych-z-listy-4"]],
+   ["porzadkowanie-i-wyszukiwanie-w-liscie",["porzadkowanie-i-wyszukiwanie-w-liscie-1","porzadkowanie-i-wyszukiwanie-w-liscie-2"]],
+   ["listy-list-macierz-2d",["listy-list-macierz-2d-1","listy-list-macierz-2d-2"]]]},
+ "krotka": {"title":"Krotka (tuple)","koncepty":[
+   ["krotki-tuples-struktury-niezmienne",["krotki-tuples-struktury-niezmienne-1","krotki-tuples-struktury-niezmienne-3","krotki-tuples-struktury-niezmienne-5","krotki-w-praktyce-3"]]]},
+ "zbior": {"title":"Zbiór (set)","koncepty":[
+   ["zbiory-sets-unikalnosc-danych",["zbiory-sets-unikalnosc-danych-1","zbiory-sets-unikalnosc-danych-2","zbiory-sets-unikalnosc-danych-3","zbiory-sets-unikalnosc-danych-4","zbiory-sets-unikalnosc-danych-6","zbiory-sets-unikalnosc-danych-7"]],
+   ["operacje-mnogosciowe-na-zbiorach",["operacje-mnogosciowe-na-zbiorach-1","operacje-mnogosciowe-na-zbiorach-2","operacje-mnogosciowe-na-zbiorach-3","operacje-mnogosciowe-na-zbiorach-4","operacje-mnogosciowe-na-zbiorach-5"]]]},
+ "slownik": {"title":"Słownik (dict)","koncepty":[
+   ["slowniki-dictionaries-mapowanie-klucz-wartosc",["slowniki-dictionaries-mapowanie-klucz-wartosc-5","slowniki-dictionaries-mapowanie-klucz-wartosc-4","slowniki-dictionaries-mapowanie-klucz-wartosc-1","slowniki-dictionaries-mapowanie-klucz-wartosc-2","slowniki-dictionaries-mapowanie-klucz-wartosc-3","slowniki-dictionaries-mapowanie-klucz-wartosc-9","slowniki-dictionaries-mapowanie-klucz-wartosc-6","slowniki-dictionaries-mapowanie-klucz-wartosc-7","slowniki-dictionaries-mapowanie-klucz-wartosc-8"]],
+   ["tworzenie-i-laczenie-slownikow",["tworzenie-i-laczenie-slownikow-2","tworzenie-i-laczenie-slownikow-3","tworzenie-i-laczenie-slownikow-6","tworzenie-i-laczenie-slownikow-4"]]]},
+ "funkcje": {"title":"Funkcje (def)","koncepty":[
+   ["definiowanie-funkcji-i-parametry-domyslne",["definiowanie-funkcji-i-parametry-domyslne-1","definiowanie-funkcji-i-parametry-domyslne-3","py-return-vs-print","definiowanie-funkcji-i-parametry-domyslne-2","py-argumenty-nazwane","definiowanie-funkcji-i-parametry-domyslne-4","definiowanie-funkcji-i-parametry-domyslne-5","py-args-kwargs","definiowanie-funkcji-i-parametry-domyslne-6"]],
+   ["funkcje-anonimowe-lambda-i-sortowanie",["funkcje-anonimowe-lambda-i-sortowanie-1","funkcje-anonimowe-lambda-i-sortowanie-2"]]]},
+ "comprehensions": {"title":"Comprehensions","koncepty":[
+   ["list-comprehensions-skladnia-i-transformacja",["list-comprehensions-skladnia-i-transformacja-1","list-comprehensions-skladnia-i-transformacja-2","list-comprehensions-skladnia-i-transformacja-3","list-comprehensions-skladnia-i-transformacja-4"]],
+   ["zbiory-i-slowniki-set-dictionary-comprehensions",["zbiory-i-slowniki-set-dictionary-comprehensions-1","zbiory-i-slowniki-set-dictionary-comprehensions-2"]],
+   ["generatory-i-pomiar-wydajnosci",["generatory-i-pomiar-wydajnosci-1"]]]},
+ "wyjatki": {"title":"Wyjątki","koncepty":[
+   ["lex-py-k-wyjatki",["obsluga-bledow-1","obsluga-bledow-2","obsluga-bledow-3","obsluga-bledow-4","obsluga-bledow-5"]]]},
+ "moduly": {"title":"Moduły i pliki","koncepty":[
+   ["moduly-i-importy",["moduly-i-importy-1","moduly-i-importy-2","moduly-i-importy-3"]],
+   ["modul-math-i-funkcje-wbudowane",["modul-math-i-funkcje-wbudowane-4","modul-math-i-funkcje-wbudowane-5","modul-math-i-funkcje-wbudowane-6","modul-math-i-funkcje-wbudowane-7","modul-math-i-funkcje-wbudowane-8"]],
+   ["wczytywanie-csv-bez-pandas",["py-with-open","wczytywanie-csv-bez-pandas-1","wczytywanie-csv-bez-pandas-2"]],
+   ["lex-py-k-moduly-std",["generatory-i-pomiar-wydajnosci-2","py-counter","py-defaultdict","py-json","py-datetime"]]]},
+ "klasy": {"title":"Klasy (OOP)","koncepty":[
+   ["klasy-obiekty-atrybuty-ref",["klasy-obiekty-atrybuty-ref-1","klasy-obiekty-atrybuty-ref-2","klasy-obiekty-atrybuty-ref-3","klasy-obiekty-atrybuty-ref-4"]],
+   ["metody-dziedziczenie-ref",["metody-dziedziczenie-ref-1","metody-dziedziczenie-ref-2","metody-dziedziczenie-ref-3","metody-dziedziczenie-ref-4","metody-dziedziczenie-ref-5"]],
+   ["metody-specjalne-i-kompozycja-ref",["metody-specjalne-i-kompozycja-ref-1","metody-specjalne-i-kompozycja-ref-2"]]]}
+},
+"koncepty": {
+ "lex-py-k-nic": ["„Nic”: pass i None","<p>Python ma dwa sposoby na „nic”: <code>pass</code> to <strong>instrukcja</strong>, która nic nie robi (zaślepka w pustym bloku), a <code>None</code> to <strong>wartość</strong> oznaczająca „brak wartości”.</p>"],
+ "funkcje-wbudowane-podstawowe": ["Wejście i wyjście","<p>Funkcje wbudowane działają od razu, bez <code>import</code>. Na początek dwie do rozmowy z programem: <code>print</code> pokazuje wynik, <code>input</code> pyta użytkownika.</p>"],
+ "lex-py-k-typ-rozmiar": ["Typ i rozmiar","<p>Dwa szybkie pytania o każdą wartość: <strong>czym jest</strong> (<code>type</code>) i <strong>ile ma elementów</strong> (<code>len</code>).</p>"],
+ "lex-py-k-liczby": ["Liczby","<p>Wbudowane funkcje liczbowe — bez <code>import math</code>. Bardziej zaawansowane (pierwiastek, logarytm) są w grupie <strong>Moduły i pliki → Moduł math</strong>.</p>"],
+ "lex-py-k-ciagi": ["Ciągi do pętli","<p>Funkcje, które dostarczają pętli <code>for</code> kolejnych wartości: liczb (<code>range</code>), par „numer + element” (<code>enumerate</code>), par z dwóch list (<code>zip</code>) albo elementów od końca (<code>reversed</code>).</p>"],
+ "agregaty-logiczne-any-all": ["Cała kolekcja naraz: any() i all()","<p><code>any</code> i <code>all</code> zamieniają całą kolekcję w jedną odpowiedź tak/nie. Uwaga na przypadki brzegowe: <code>all([])</code> to <code>True</code> (nie ma elementu fałszywego), a <code>any([])</code> to <code>False</code>.</p>"],
+ "przetwarzanie-serii-danych-map-oraz-filter": ["Przetwarzanie kolekcji: sorted, map, filter","<p>Trzy funkcje, które biorą kolekcję i oddają nową: <strong>posortowaną</strong> (<code>sorted</code>), <strong>przekształconą</strong> (<code>map</code>) albo <strong>przefiltrowaną</strong> (<code>filter</code>). Oryginał się nie zmienia. <code>map</code> i <code>filter</code> zwracają iterator — wynik zobaczysz po owinięciu w <code>list()</code>.</p>"],
+ "lex-py-k-tworzenie-kolekcji": ["Tworzenie kolekcji","<p>Konstruktory kolekcji: z dowolnej kolekcji robią listę, krotkę albo słownik. Zbiór tworzy <code>set()</code> — jest w grupie <strong>Zbiór</strong>.</p>"],
+ "petla-for-i-iteracja-po-kolekcjach": ["Pętla for","<p>Pętla <code>for</code> przechodzi po kolejnych elementach kolekcji. <strong>Używane tu</strong> (z Funkcji wbudowanych): <a class=\"analiza-xlink\" data-id=\"metoda-funkcje-wbudowane-podstawowe-4\"><code>range()</code></a> — liczby do przejścia, <a class=\"analiza-xlink\" data-id=\"metoda-petla-for-i-iteracja-po-kolekcjach-2\"><code>enumerate()</code></a> — numer i element, <a class=\"analiza-xlink\" data-id=\"metoda-petla-for-i-iteracja-po-kolekcjach-3\"><code>zip()</code></a> — dwie listy razem.</p>"],
+ "slowa-sterujace-petla": ["break i continue","<p>Dwa słowa zmieniają bieg pętli: <code>break</code> kończy ją od razu, <code>continue</code> przeskakuje do następnego obrotu. (Trzecie, <code>pass</code>, nic nie robi — jest w <strong>Podstawach</strong>.)</p>"],
+ "indeksowanie-i-wycinanie-slicing": ["Indeksowanie i wycinanie","<p>Dostęp do pojedynczego elementu i do fragmentu. Działa <strong>tak samo</strong> na tekście, liście i krotce. Numeracja od 0, ujemne indeksy liczą od końca.</p>"],
+ "podstawowe-operacje-i-dlugosc": ["Łączenie, powielanie, szukanie","<p>Operacje wspólne dla tekstu, listy i krotki: sklejanie (<code>+</code>), powielanie (<code>*</code>), sprawdzanie obecności (<code>in</code>), liczenie (<code>count</code>) i szukanie pozycji (<code>index</code>).</p>"],
+ "lex-py-k-rozpakowanie": ["Rozpakowanie","<p>Rozpakowanie przypisuje elementy sekwencji do kilku zmiennych naraz: <code>x, y = (3, 4)</code>. Działa na krotce, liście i każdej innej sekwencji.</p>"],
+ "testowanie-zawartosci-napisu": ["Porównywanie i sprawdzanie tekstu","<p>Sprawdzanie, co napis zawiera i jak wypada w porównaniu z innym — bez zmieniania go. Metody <code>is...()</code> zwracają <code>True</code> / <code>False</code> o rodzaju znaków (przydatne przy walidacji danych). Sam test obecności fragmentu (<code>in</code>) jest w <strong>Operacjach na sekwencjach</strong>.</p>"],
+ "porzadkowanie-i-wyszukiwanie-w-liscie": ["Porządkowanie listy","<p>Metody działające w miejscu (<code>sort</code>, <code>reverse</code>) zmieniają listę i zwracają <code>None</code> — w przeciwieństwie do funkcji <code>sorted()</code> i <code>reversed()</code>, które oddają nowy wynik.</p>"],
+ "tworzenie-i-laczenie-slownikow": ["Tworzenie i łączenie słowników","<p>Poza literałem <code>{}</code> i konstruktorem <code>dict()</code> słownik zbudujesz przez <code>dict.fromkeys()</code>. Dwa słowniki scalisz operatorem <code>|</code> (nowy słownik) albo <code>.update()</code> (w miejscu).</p>"],
+ "generatory-i-pomiar-wydajnosci": ["Wyrażenie generatorowe","<p>Wyrażenie generatorowe <code>(x for x in ...)</code> to leniwa siostra list comprehension — nie tworzy listy w pamięci, tylko podaje wartości na żądanie (oszczędność pamięci przy dużych kolekcjach).</p>"],
+ "lex-py-k-wyjatki": ["try / except — obsługa błędów","<p>Wyjątek to błąd zgłoszony w trakcie działania programu. <code>try</code> / <code>except</code> pozwala go złapać i obsłużyć zamiast przerywać cały skrypt; <code>raise</code> zgłasza błąd samodzielnie.</p>"],
+ "modul-math-i-funkcje-wbudowane": ["Moduł math","<p>Funkcje matematyczne, które wymagają <code>import math</code>. Proste (<code>abs</code>, <code>round</code>, <code>min</code>, <code>max</code>) są wbudowane — w grupie <strong>Funkcje wbudowane → Liczby</strong>.</p>"],
+ "wczytywanie-csv-bez-pandas": ["Pliki: open i csv","<p>Czytanie i zapis plików bez bibliotek: dowolny plik tekstowy otwiera <code>with open(...)</code>, a CSV wygodniej czyta wbudowany moduł <code>csv</code>. Przy plikach z Excela przydaje się <code>encoding=\"utf-8-sig\"</code> (usuwa niewidoczny znak BOM na początku).</p>"],
+ "lex-py-k-moduly-std": ["Przydatne moduły standardowe","<p>Moduły dołączone do Pythona, które w pracy z danymi pojawiają się zaraz po kolekcjach: pomiar czasu, liczenie i grupowanie (<code>collections</code>), dane z API (<code>json</code>) i daty (<code>datetime</code>).</p>"]
+},
+"przekierowania": {
+ "metoda-podstawowe-operacje-i-dlugosc-1": "metoda-funkcje-wbudowane-podstawowe-2",
+ "metoda-petla-for-i-iteracja-po-kolekcjach-4": "metoda-funkcje-wbudowane-podstawowe-4",
+ "metoda-funkcje-wbudowane-podstawowe-8": "metoda-przetwarzanie-serii-danych-map-oraz-filter-1",
+ "metoda-krotki-tuples-struktury-niezmienne-6": "metoda-podstawowe-operacje-i-dlugosc-2",
+ "metoda-krotki-tuples-struktury-niezmienne-7": "metoda-porzadkowanie-i-wyszukiwanie-w-liscie-3",
+ "metoda-zbiory-sets-unikalnosc-danych-5": "metoda-operacje-mnogosciowe-na-zbiorach-1",
+ "krotki-w-praktyce": "lex-py-k-rozpakowanie"
+}
+}

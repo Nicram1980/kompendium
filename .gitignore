@@ -1,0 +1,13 @@
+# Pliki, ktore strona tworzy sama przy uruchomieniu - nie trafiaja na GitHub
+logi/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+data/embeddingi.js
+data/embeddingi.json
+data/auto/
+_dev/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

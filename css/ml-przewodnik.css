@@ -1,0 +1,220 @@
+/* Przewodnik „Uczenie maszynowe” (16.10) — widoki #ml/… w zakładce Kompendium (js/ml-przewodnik.js).
+   Wygląd wg zatwierdzonej makiety sklearn-makieta.html, w kolorach kompendium (theme.css / laboratorium.css). */
+.mlp {
+  --m-karta: #f6f0e1; --m-karta2: #efe6d0; --m-linia: #d8ccb0; --m-tekst: var(--lab-czarny); --m-szary: #5c5446;   /* v90: kontrast ≥ 4.5:1 na kremowym tle */
+  --m-zloto: var(--lab-zloty-ciemny); --m-zloto2: var(--lab-zloty); --m-ziel: var(--lab-zielony); --m-czer: var(--lab-czerwony); --m-nieb: var(--lab-niebieski);
+  --m-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  color: var(--m-tekst); font-family: 'Spectral', Georgia, serif;
+}
+body.mlp-on #page-kompendium { max-width: 1180px; padding: 22px 28px 120px; }
+body.mlp-on #page-kompendium > .masthead,
+body.mlp-on #cells-kompendium { display: none; }
+
+/* lewy spis: podpisy pozycji i pozycje „wkrótce” */
+#toc-panel a .toc-pod { display: block; font-size: 9.5px; color: #8d8676; font-weight: 400; margin-top: 1px; }
+#toc-panel a.aktywny .toc-pod { color: #3a3326; }
+#toc-panel .toc-wkrotce { display: block; color: #7d776a; padding: 4px 0 4px 10px; border-left: 2px solid transparent; line-height: 1.4; cursor: default; }
+#toc-panel .toc-wkrotce small { font-size: 9.5px; }
+
+.mlp-widok { min-width: 0; }
+.mlp-h1 { font-family: 'Fraunces', serif; color: #f0e6cc; font-size: 25px; margin: 0 0 4px; font-weight: 700; }
+.mlp-h2 { font-family: 'Fraunces', serif; color: #f0e6cc; font-size: 19px; margin: 26px 0 10px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mlp-pod { color: #a79f8c; font-size: 14.5px; margin: 0 0 18px; line-height: 1.55; max-width: 110ch; }
+.mlp-pod b { color: #e6dfcc; }
+.mlp-panel { background: var(--m-karta); border-radius: 8px; padding: 16px 18px; margin-bottom: 14px; line-height: 1.55; font-size: 15px; min-width: 0; overflow-x: auto; }
+.mlp-panel p { margin: 0 0 10px; }
+.mlp-panel h3 { margin: 0 0 4px; font-size: 17px; font-family: 'Fraunces', serif; }
+.mlp-etyk { font-family: var(--m-mono); font-size: 11px; color: var(--m-zloto); letter-spacing: .06em; margin-bottom: 8px; }
+.mlp-odst { margin-top: 12px; }
+.mlp-odst2 { margin-top: 10px; }
+.mlp-duzy { font-size: 15.5px; }
+.mlp-mt { margin: 6px 0 8px; font-size: 14.5px; }
+.mlp-leg { font-size: 12.5px; color: var(--m-szary); margin-top: 6px; }
+.mlp-mono { font-family: var(--m-mono); font-size: 13px; }
+.mlp code { font-family: var(--m-mono); font-size: .9em; background: #efe4c8; padding: 1px 4px; border-radius: 3px; }
+.mlp-pre { background: #22232a; color: #e6dfcc; font-family: var(--m-mono); font-size: 13px; padding: 12px 14px; border-radius: 6px; overflow: auto; margin: 8px 0; line-height: 1.5; white-space: pre; }
+.mlp-pre code { background: none; padding: 0; }
+.mlp-hl { background: #5a4a20; display: block; margin: 0 -14px; padding: 0 14px; }
+.mlp-hl.mlp-hl-in { display: inline; margin: 0; padding: 0 3px; }
+.mlp-wy { color: #9fc79a; }
+.mlp-ul { margin: 6px 0 0; padding-left: 20px; }
+.mlp-ul li { margin-bottom: 6px; }
+.mlp-ol { margin: 0; padding-left: 22px; line-height: 1.7; }
+.mlp-ol li { margin-bottom: 8px; }
+
+/* chipy */
+.mlp-chip { display: inline-block; font-family: var(--m-mono); font-size: 12px; border: 1px solid var(--m-linia); background: #fffaf0; padding: 3px 8px; border-radius: 12px; margin: 2px 3px 2px 0; color: var(--m-tekst); cursor: pointer; text-decoration: none; line-height: 1.4; vertical-align: baseline; }
+.mlp-chip:hover { border-color: var(--m-zloto); background: #fff3d8; }
+a.mlp-chip.analiza-xlink { border-style: solid; color: var(--m-tekst); background: #fffaf0; font-size: 12px; }
+.mlp-chip.mlp-w { border-color: #d6c48f; background: #f7edd2; }
+.mlp-chip.mlp-lek { background: #2e2f37; color: #f3d48a; border-color: #4a4b54; cursor: default; }
+.mlp-h2 .mlp-chip.mlp-lek { font-size: 11px; }
+.mlp-chip.mlp-lab { background: #e8eedd; color: var(--m-ziel); border-color: #c6d6bf; }
+.mlp-chip.mlp-wyl { color: var(--lab-szary); border-style: dashed; background: transparent; cursor: default; }
+.mlp-chip.mlp-wyl:hover { border-color: var(--m-linia); background: transparent; }
+button.mlp-chip { font: inherit; font-family: var(--m-mono); font-size: 12px; }
+
+/* mapa kroków */
+.mlp-mapa { display: flex; flex-wrap: wrap; align-items: stretch; margin-bottom: 16px; }
+.mlp-krok { position: relative; background: #2e2f37; border: 1px solid #4a4b54; color: #e6dfcc; border-radius: 7px; padding: 10px 12px; width: 150px; cursor: pointer; margin: 0 18px 12px 0; text-align: left; font-family: 'Spectral', serif; }
+.mlp-krok:not(:last-child)::after { content: "→"; position: absolute; right: -16px; top: 50%; transform: translateY(-50%); color: var(--m-zloto2); font-size: 16px; }
+.mlp-krok .mlp-nr { font-family: var(--m-mono); font-size: 10px; color: #8d8676; display: block; }
+.mlp-krok b { display: block; font-size: 15px; margin: 2px 0 3px; }
+.mlp-krok small { font-family: var(--m-mono); font-size: 10.5px; color: #c9b88a; }
+.mlp-krok:hover { border-color: var(--m-zloto2); }
+.mlp-krok.akt { background: var(--m-zloto); border-color: var(--m-zloto); color: #fff; }
+.mlp-krok.akt small, .mlp-krok.akt .mlp-nr { color: #f6ecd0; }
+.mlp-szcz { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+.mlp-szcz.mlp-pol { grid-template-columns: 1fr 1fr; }
+.mlp-szcz > div { min-width: 0; }
+.mlp-ostrz { background: #f7e3dc; border-left: 3px solid var(--m-czer); padding: 8px 12px; font-size: 14px; border-radius: 0 4px 4px 0; margin-top: 8px; }
+.mlp-ostrz.mlp-bez { margin-top: 0; }
+.mlp-ok { background: #eef3ea; border-left: 3px solid var(--m-ziel); padding: 8px 12px; font-size: 14px; border-radius: 0 4px 4px 0; margin-top: 8px; }
+
+/* przyciski */
+.mlp-btnrz { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.mlp-btnrz button { font-family: var(--m-mono); font-size: 12px; border: 1px solid var(--m-linia); background: #fffaf0; color: var(--m-tekst); padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+.mlp-btnrz button:disabled { opacity: .45; cursor: default; }
+.mlp-btnrz button.akt { background: var(--m-zloto); color: #fff; border-color: var(--m-zloto); }
+.mlp-trzy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.mlp-trzy .mlp-panel { margin: 0; }
+
+/* ściąga */
+.mlp-pyt { font-size: 17px; margin: 4px 0 8px; }
+.mlp-odp { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.mlp-odp button { font-family: 'Spectral', serif; font-size: 15px; border: 1px solid var(--m-linia); background: #fffaf0; color: var(--m-tekst); padding: 10px 14px; border-radius: 6px; cursor: pointer; text-align: left; }
+.mlp-odp button small { display: block; font-family: var(--m-mono); font-size: 11px; color: var(--m-szary); }
+.mlp-odp button:hover { border-color: var(--m-zloto); }
+.mlp-sciezka { font-family: var(--m-mono); font-size: 12px; color: var(--m-zloto); margin-bottom: 12px; }
+.mlp-sc-krok { font: inherit; background: none; border: none; color: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+.mlp-wynik-sc { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.mlp-wynik-sc .mlp-k { background: #fffaf0; border: 1px solid var(--m-linia); border-radius: 6px; padding: 10px; }
+.mlp-wynik-sc .mlp-k b { display: block; margin-bottom: 4px; }
+
+/* karta modelu */
+.mlp-kh { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.mlp-badge { font-family: var(--m-mono); font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #3a3326; color: #f3d48a; }
+.mlp-karta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.mlp-karta .mlp-panel { margin: 0; }
+.mlp-karta .mlp-szer { grid-column: 1 / -1; }
+.mlp-svg-mini { width: 100%; height: 145px; }
+.mlp-svg-duzy { width: 100%; height: 260px; background: #fffaf0; border-radius: 6px; }
+.mlp-svg-w { width: 100%; max-width: 460px; height: auto; background: #fffaf0; border-radius: 6px; display: block; }
+.mlp input[type=range] { width: 100%; accent-color: var(--m-zloto); }
+.mlp-lab-s { font-family: var(--m-mono); font-size: 12px; display: block; margin-top: 4px; }
+.mlp-slup { display: flex; align-items: flex-end; gap: 16px; height: 150px; margin: 10px 0 4px; padding: 0 6px; border-bottom: 1px solid var(--m-linia); }
+.mlp-slup > div { flex: 1; text-align: center; font-family: var(--m-mono); font-size: 12px; }
+.mlp-s { border-radius: 4px 4px 0 0; margin: 0 auto; width: 60%; transition: height .2s; }
+
+/* tabele */
+.mlp-tab { border-collapse: collapse; font-family: var(--m-mono); font-size: 12.5px; width: 100%; }
+.mlp-tab th, .mlp-tab td { border: 1px solid var(--m-linia); padding: 4px 8px; text-align: left; vertical-align: top; }
+.mlp-tab th { background: var(--m-karta2); }
+.mlp-tab td.mlp-zm { background: #f3e6c4; font-weight: 600; }
+
+/* metryki */
+.mlp-spis { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 -8px 6px; position: sticky; top: 86px; z-index: 5; background: var(--ink, #1b1f2a); padding: 10px 8px 8px; box-shadow: 0 6px 10px -6px rgba(0,0,0,.6); }
+.mlp-spis button { font-family: var(--m-mono); font-size: 11.5px; border: 1px solid #4a4b54; background: #2e2f37; color: #e6dfcc; padding: 5px 9px; border-radius: 14px; cursor: pointer; }
+.mlp-spis button:hover { border-color: var(--m-zloto2); color: #f3d48a; }
+.mlp-sekcja { scroll-margin-top: 150px; }
+.mlp-macierz { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 6px; font-size: 13.5px; }
+.mlp-mh { font-family: var(--m-mono); font-size: 11px; color: var(--m-szary); align-self: end; text-align: center; }
+.mlp-mh.mlp-mw { align-self: center; text-align: right; }
+.mlp-pole { border-radius: 6px; padding: 10px; border: 1px solid var(--m-linia); }
+.mlp-pole b { display: block; font-family: var(--m-mono); font-size: 24px; line-height: 1.1; }
+.mlp-pole span { display: block; font-weight: 600; }
+.mlp-pole small { display: block; font-size: 12.5px; color: #5b5346; line-height: 1.35; margin-top: 2px; }
+.mlp-pole.tp { background: #e3eedf; } .mlp-pole.tn { background: #e7eef3; }
+.mlp-pole.fn { background: #f5d9cf; border-color: #d9a493; } .mlp-pole.fp { background: #f6ead0; }
+.mlp-macierz.mini { grid-template-columns: 96px 1fr 1fr; margin-top: 10px; }
+.mlp-macierz.mini .mlp-pole { padding: 6px 10px; display: flex; align-items: baseline; gap: 8px; }
+.mlp-macierz.mini .mlp-pole b { font-size: 20px; display: inline; }
+.mlp-macierz.mini .mlp-pole span { display: inline; font-family: var(--m-mono); font-size: 12px; }
+.mlp-miary { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.mlp-miary .mlp-panel { margin: 0; }
+.mlp-miara-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.mlp-miara-h b { font-family: 'Fraunces', serif; font-size: 17px; }
+.mlp-wynik { font-family: var(--m-mono); font-size: 20px; color: var(--m-zloto); font-weight: 600; }
+.mlp-pyt-m { font-size: 15px; }
+.mlp-wzor { background: #fffaf0; border: 1px solid var(--m-linia); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.mlp-wzor span { font-family: var(--m-mono); font-size: 11px; color: var(--m-szary); display: inline-block; min-width: 52px; }
+.mlp-wzor code { background: none; padding: 0; }
+.mlp-legenda { display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--m-mono); font-size: 11.5px; margin: 6px 0; }
+.mlp-legenda i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.mlp-dwie { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.mlp-dwie > div { background: #fffaf0; border: 1px solid var(--m-linia); border-radius: 6px; padding: 8px 10px; text-align: center; }
+.mlp-dwie span { display: block; font-family: var(--m-mono); font-size: 11px; color: var(--m-szary); }
+.mlp-dwie b { display: block; font-family: var(--m-mono); font-size: 22px; color: var(--m-zloto); }
+.mlp-dwie small { font-size: 11.5px; color: var(--m-szary); }
+.mlp-slupki { display: flex; align-items: flex-end; gap: 8px; height: 160px; border-bottom: 1px solid var(--m-linia); padding: 0 4px; }
+.mlp-slupki > div { flex: 1; text-align: center; font-family: var(--m-mono); font-size: 11px; opacity: .55; }
+.mlp-slupki > div.akt { opacity: 1; }
+.mlp-slupki .mlp-s { width: 70%; background: var(--m-nieb); }
+.mlp-slupki > div.akt .mlp-s { background: var(--m-zloto); }
+.mlp-slupki small { display: block; color: var(--m-szary); }
+
+/* wąski ekran: lewy spis jest ukryty → pasek widoków na górze */
+.mlp-mobilne { display: none; }
+@media (max-width: 1000px) {
+  .mlp-szcz, .mlp-szcz.mlp-pol, .mlp-trzy, .mlp-karta { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  body.mlp-on #page-kompendium { padding: 14px 16px 100px; }
+  .mlp-mobilne { display: flex; gap: 6px; overflow-x: auto; margin: 0 -4px 14px; padding: 0 4px 4px; }
+  .mlp-mpoz { flex: 0 0 auto; font-family: var(--m-mono); font-size: 12px; color: #e6dfcc; border: 1px solid #4a4b54; border-radius: 14px; padding: 5px 10px; text-decoration: none; white-space: nowrap; }
+  .mlp-mpoz.akt { border-color: var(--m-zloto2); color: #f3d48a; }
+  .mlp-krok { width: calc(50% - 18px); }
+  .mlp-spis { top: 86px; }
+  .mlp-tab { font-size: 11.5px; }
+  .mlp-macierz { grid-template-columns: 76px 1fr 1fr; }
+}
+
+/* suwak „siatka” w kartach modeli (etap B): słupki miar, mapa 2D, wektor wag */
+.mlp-sg-info { margin-top: 8px; line-height: 1.6; }
+.mlp-mapa-sg { margin-bottom: 10px; }
+.mlp-mapa-sg { width: auto; max-width: 100%; }
+.mlp-mapa-sg td { text-align: center; color: var(--lab-czarny); cursor: pointer; font-weight: 600; padding: 4px 5px; font-size: 12px; }
+.mlp-mapa-sg td:hover { outline: 2px solid var(--m-zloto); outline-offset: -2px; }
+.mlp-mapa-sg th.mlp-rog { font-size: 10px; line-height: 1.25; white-space: normal; }
+.mlp-mapa-sg td.akt { outline: 3px solid var(--lab-czarny); outline-offset: -3px; }
+.mlp-mapa-sg th { font-size: 11px; white-space: nowrap; padding: 4px 5px; }
+.mlp-svg-wek { width: 100%; max-width: 420px; height: auto; display: block; background: #fffaf0; border-radius: 6px; margin-bottom: 6px; }
+/* ścieżka nauki (etapy tematyczne) */
+.mlp-spis a { font-family: var(--m-mono); font-size: 11.5px; border: 1px solid #4a4b54; background: #2e2f37; color: #e6dfcc; padding: 5px 9px; border-radius: 14px; text-decoration: none; }
+.mlp-spis a:hover { border-color: var(--m-zloto2); color: #f3d48a; }
+.mlp-etap { scroll-margin-top: 150px; }
+.mlp-etap.akt { box-shadow: 0 0 0 3px var(--m-zloto2); }
+.mlp-etap-h { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.mlp-etap-h .mlp-nr { font-family: var(--m-mono); font-size: 15px; font-weight: 700; background: var(--m-zloto); color: #f6ecd0; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+.mlp-etap .mlp-h2 { color: var(--m-tekst); margin: 0; font-size: 18px; }
+.mlp-etap-siatka { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.mlp-etap-siatka .mlp-etap-hasla { grid-column: 1 / -1; }
+@media (max-width: 700px) { .mlp-etap-siatka { grid-template-columns: 1fr; } }
+
+/* 🗄 Mapa szuflad sklearn (partia 3B) — widok #ml/szuflady i panel w Warsztacie ML */
+.mlp-szuf-siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.mlp-szuflada { background: #fffaf0; border: 1px solid var(--m-linia); border-left: 4px solid var(--m-linia); border-radius: 6px; padding: 9px 11px; min-width: 0; }
+.mlp-szuflada.uzyta { border-left-color: var(--m-zloto2); background: #fbf3dc; }
+.mlp-szuf-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 4px; }
+.mlp-szuf-h code { font-family: var(--m-mono); font-size: 13.5px; font-weight: 600; color: var(--m-zloto); margin-right: 4px; }
+.mlp-szuf-h .mlp-chip { font-size: 10.5px; padding: 1px 6px; }
+.mlp-szuf-co { font-size: 14px; line-height: 1.45; margin: 2px 0 6px; }
+.mlp-szuf-f { margin-bottom: 6px; }
+.mlp-szuf-f .mlp-chip { font-size: 11px; padding: 2px 7px; }
+.mlp-pre.mlp-imp { font-size: 11.5px; margin: 0; padding: 6px 9px; white-space: pre-wrap; word-break: break-word; }
+
+/* v90: suwak sekcji przyklejony pod spisem sekcji — suwak i rysunek widoczne jednocześnie */
+.mlp-panel:has(> .mlp-suwak-pas) { overflow: visible; }
+.mlp-panel:has(> .mlp-suwak-pas) .mlp-tab, .mlp-panel:has(> .mlp-suwak-pas) .mlp-pre { display: block; max-width: 100%; overflow-x: auto; }   /* szerokie tabele przewijają się w sobie, nie całą stronę */
+.mlp-suwak-pas { position: sticky; top: 140px; z-index: 4; background: var(--m-karta2); border-radius: 6px; padding: 6px 10px 8px; margin: 0 0 10px; box-shadow: 0 6px 10px -8px rgba(0,0,0,.45); }
+.mlp-suwak-pas input[type=range] { width: 100%; }
+/* 17.12 karty 2.0: ścieżka nauki na karcie, zadanie z puli, rodzina haseł, kod zwinięty */
+.mlp-sciezka-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0 12px; padding: 8px 10px; border: 1px solid var(--m-linia); border-radius: 8px; background: #fffaf0; font-size: 13px; }
+.mlp-sciezka-k .mlp-etyk { margin: 0 6px 0 0; }
+.mlp-sk .mlp-nr { display: inline-block; min-width: 16px; text-align: center; font-family: var(--m-mono); font-size: 10px; color: #fff; background: #8a6d2f; border-radius: 8px; }
+.mlp-sk-str { color: #9a907c; }
+.mlp-chip.mlp-tu { background: #2e2f37; color: #f3d48a; border-color: #4a4b54; cursor: default; }
+.mlp-chip.mlp-zad { background: #eef0f8; color: #3d4f8a; border-color: #c8cde3; }
+.mlp-tab.mlp-rodzina td:first-child { white-space: nowrap; }
+.mlp-kod-zw { margin-top: 10px; }
+.mlp-kod-zw summary { cursor: pointer; font-size: 12px; color: #6b6558; }

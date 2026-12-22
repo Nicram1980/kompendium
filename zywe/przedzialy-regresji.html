@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przedziały ufności w regresji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Spectral:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Układ: jak „Wariancja na żywo” — jedna kolumna; obraz → słowa → biblioteka → pod spodem → co z tego wynika → zadanie. */
+:root {
+  --bg: #f4efe4; --surface: #fbf8f1; --ink: #23262f; --muted: #6b6558; --line: #d9cfbb;
+  --accent: #9a7330; --good: #3f6e4f; --bad: #a8442f; --codebg: #1d2129; --codefg: #e8e2d4;
+  --pt: #4a7a96; --prosta: #23262f; --pas1: rgba(154,115,48,.30); --pas2: rgba(74,122,150,.16); --wach: rgba(154,115,48,.22);
+  --hl: rgba(201,161,90,.35);
+  --f-display: 'Fraunces', Georgia, serif; --f-body: 'Spectral', Georgia, serif; --f-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1b1f2a; --surface: #242a37; --ink: #f1ebdd; --muted: #b2aa98; --line: #3c4456;
+  --accent: #d6b06a; --good: #7fb48f; --bad: #e08a72; --codebg: #12151c; --codefg: #e8e2d4;
+  --pt: #7fb3d1; --prosta: #f1ebdd; --pas1: rgba(214,176,106,.32); --pas2: rgba(127,179,209,.16); --wach: rgba(214,176,106,.25); --hl: rgba(214,176,106,.28); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #1b1f2a; --surface: #242a37; --ink: #f1ebdd; --muted: #b2aa98; --line: #3c4456;
+  --accent: #d6b06a; --good: #7fb48f; --bad: #e08a72; --codebg: #12151c; --codefg: #e8e2d4;
+  --pt: #7fb3d1; --prosta: #f1ebdd; --pas1: rgba(214,176,106,.32); --pas2: rgba(127,179,209,.16); --wach: rgba(214,176,106,.25); --hl: rgba(214,176,106,.28); color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font: 17px/1.6 var(--f-body); }
+.wrap { max-width: 860px; margin: 0 auto; padding-inline: 18px; padding-block: 28px 60px; display: flex; flex-direction: column; gap: 34px; }
+h1, h2 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; }
+h2 { font-size: 24px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+h2 .war { font: 600 11px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+p { margin: 0; max-width: 65ch; }
+.lead { color: var(--muted); font-size: 19px; }
+section { display: flex; flex-direction: column; gap: 14px; }
+code { font-family: var(--f-mono); font-size: .86em; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.opcje, .przelacz { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.przelacz { font-size: 15px; color: var(--muted); }
+button { font: 600 14px/1 var(--f-mono); cursor: pointer; border-radius: 6px; padding: 10px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.wybor-ok { background: var(--good); border-color: var(--good); color: var(--surface); }
+button.wybor-zle { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.werdykt { min-height: 1.6em; }
+
+.scena { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px 4px; overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+.os { stroke: var(--muted); stroke-width: 1.2; }
+.siatka { stroke: var(--line); stroke-width: 1; }
+.tick { fill: var(--muted); font: 12px var(--f-mono); }
+.pt { fill: var(--pt); stroke: var(--surface); stroke-width: 2.5; cursor: grab; }
+.reszta { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.prosta { stroke: var(--prosta); stroke-width: 2.5; }
+.wach { stroke: var(--wach); stroke-width: 1.2; }
+.pas1 { fill: var(--pas1); }
+.pas2 { fill: var(--pas2); }
+.x0 { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.x0-k1 { stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.x0-k2 { stroke: var(--pt); stroke-width: 3; stroke-linecap: round; }
+.rozrzut { stroke: var(--good); stroke-width: 6; stroke-linecap: round; opacity: .8; }
+.podpis { color: var(--muted); font-size: 15px; padding: 2px 10px 8px; }
+.suwak { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 15px; }
+.suwak input { flex: 1 1 220px; accent-color: var(--accent); }
+
+.liczby { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 620px) { .liczby { grid-template-columns: minmax(0, 1fr); } }
+.liczba { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.liczba b { font: 600 20px/1.3 var(--f-mono); font-variant-numeric: tabular-nums; }
+.liczba span { font-size: 14px; color: var(--muted); }
+.liczba i { font-style: normal; font-size: 14px; }
+
+pre { margin: 0; background: var(--codebg); color: var(--codefg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font: 14px/1.65 var(--f-mono); }
+pre .k { color: #d6b06a; } pre .c { color: #8f99a8; } pre .o { color: #93c27f; }
+pre .ln { display: block; border-radius: 3px; padding-inline: 4px; margin-inline: -4px; }
+.wynik { font-size: 15px; color: var(--muted); }
+
+.wzor { font: 500 clamp(19px, 3.4vw, 27px)/1.6 var(--f-display); text-align: center; padding: 14px 8px; overflow-x: auto; white-space: nowrap; }
+.wzor .cz { border-radius: 5px; padding: 0 3px; cursor: help; border-bottom: 2px dotted var(--accent); }
+.legenda { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; }
+.legenda dt { font-family: var(--f-mono); font-weight: 600; cursor: help; }
+.legenda dd { margin: 0; color: var(--muted); }
+
+[data-hl="b1"] [data-cz~="b1"], [data-hl="t"] [data-cz~="t"], [data-hl="s"] [data-cz~="s"], [data-hl="sxx"] [data-cz~="sxx"], [data-hl="n"] [data-cz~="n"], [data-hl="se"] [data-cz~="se"] { background: var(--hl); }
+[data-hl="b1"] .prosta { stroke-width: 5; stroke: var(--accent); }
+[data-hl="s"] .reszta { stroke-width: 3.5; stroke-dasharray: none; }
+[data-hl="sxx"] .rozrzut { stroke-width: 10; opacity: 1; }
+[data-hl="n"] .pt { stroke: var(--accent); stroke-width: 4; }
+[data-hl="se"] .wach { stroke-width: 2.4; }
+
+.strefy { display: flex; flex-direction: column; gap: 8px; }
+.strefa { display: grid; grid-template-columns: 9px 1fr; gap: 12px; }
+.strefa i { border-radius: 4px; }
+.strefa p { font-size: 16px; }
+.zad { display: flex; flex-direction: column; gap: 8px; }
+.zad-stan { font: 600 15px var(--f-mono); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); align-self: flex-start; }
+.zad-stan.ok { background: var(--good); color: var(--surface); border-color: var(--good); }
+</style>
+
+<div class="wrap" id="widok" data-hl="">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>Przedziały ufności w regresji</h1>
+    <p class="lead">Osiem mieszkań: metraż i cena. Model mówi „każdy m² to około 3 tys. zł”. Ale gdybyś zebrał inne osiem mieszkań, wyszłaby trochę inna prosta. Przedział ufności mówi, jak bardzo mogłaby się różnić.</p>
+  </header>
+
+  <section class="box" aria-labelledby="h-zgadnij">
+    <h2 id="h-zgadnij"><span class="war">Najpierw zgadnij</span></h2>
+    <p>Wokół prostej narysujemy pas: tam najpewniej leży prawdziwa średnia cena. Gdzie ten pas będzie najwęższy?</p>
+    <div class="opcje">
+      <button type="button" data-x="a">na lewym brzegu (małe mieszkania)</button>
+      <button type="button" data-x="b">w środku danych</button>
+      <button type="button" data-x="c">wszędzie taki sam</button>
+    </div>
+    <p class="werdykt" id="werdykt" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="h-obraz">
+    <h2 id="h-obraz"><span class="war">1 · Obraz</span> Przeciągaj mieszkania</h2>
+    <div class="scena">
+      <svg id="scena" viewBox="0 0 720 430" aria-label="Wykres metraż–cena z prostą regresji, wachlarzem możliwych prostych i dwoma pasami przedziałów"></svg>
+      <p class="podpis">Cienkie złote linie to proste z „innych możliwych próbek” (losujemy pomyłki modelu od nowa). Złoty pas: gdzie leży <b>średnia</b> cena dla danego metrażu. Niebieski, szerszy pas: gdzie wyląduje <b>jedno</b> nowe mieszkanie. Czerwone kreski to pomyłki modelu (reszty), zielona kreska pod osią to rozstrzał metraży.</p>
+    </div>
+    <div class="przelacz">Pokaż:
+      <button type="button" id="b-wach" aria-pressed="true">wachlarz prostych</button>
+      <button type="button" id="b-pas1" aria-pressed="true">pas średniej</button>
+      <button type="button" id="b-pas2" aria-pressed="true">pas jednego mieszkania</button>
+    </div>
+    <div class="przelacz">
+      <button type="button" id="dodaj">+ mieszkanie</button>
+      <button type="button" id="usun">− usuń ostatnie</button>
+      <button type="button" id="reset">↺ wróć do 8 mieszkań</button>
+    </div>
+    <label class="suwak" for="x0">Nowe mieszkanie: <b id="x0-et">60 m²</b><input id="x0" type="range" min="20" max="100" step="1" value="60"></label>
+    <div class="liczby">
+      <div class="liczba" data-cz="b1"><span>nachylenie (tys. zł za m²)</span><b id="v-b1">3,07</b><i id="v-b1ci">95%: 2,50 – 3,63</i></div>
+      <div class="liczba"><span id="v-x0a">średnia cena 60 m²</span><b id="v-m">231,5</b><i id="v-mci">95%: 221,2 – 241,7</i></div>
+      <div class="liczba"><span id="v-x0b">jedno mieszkanie 60 m²</span><b id="v-o">231,5</b><i id="v-oci">95%: 201,2 – 261,7</i></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-slowa">
+    <h2 id="h-slowa"><span class="war">2 · Słowami</span> Co to znaczy</h2>
+    <p><b>Sens.</b> Masz tylko 8 mieszkań, a nie wszystkie mieszkania w mieście. Prosta z tej próbki to <i>oszacowanie</i>. Przedział ufności 95% to zakres, który przy takich danych z dużą pewnością obejmuje prawdziwą wartość.</p>
+    <p><b>Przedział nachylenia.</b> „3,07 tys. zł/m², 95%: 2,50–3,63” czytasz tak: każdy dodatkowy metr podnosi cenę najpewniej o około 3 tys. zł, ale uczciwie mówiąc o 2,5–3,6 tys. To dokładnie kolumny <code>[0.025  0.975]</code> z tabeli <code>statsmodels</code>, które w surowej tabeli wyglądają kosmicznie.</p>
+    <p><b>Dwa różne pasy.</b> Złoty mówi, ile kosztuje <i>przeciętne</i> 60-metrowe mieszkanie. Niebieski mówi, ile może kosztować <i>to jedno konkretne</i>. Ten jest zawsze szerszy, bo do niepewności prostej dochodzi zwykły rozrzut cen między mieszkaniami.</p>
+    <p><b>Wniosek.</b> Pas jest najwęższy w środku danych, a rozszerza się na brzegach i poza nimi. Wachlarz prostych kręci się wokół środka jak wahadło, więc na końcach proste rozjeżdżają się najbardziej. Przewidywanie dla 150 m², gdy dane kończą się na 85 m², to zgadywanie.</p>
+  </section>
+
+  <section aria-labelledby="h-bib">
+    <h2 id="h-bib"><span class="war">3 · Biblioteka</span> Jak to piszesz w praktyce</h2>
+<pre id="kod-sm"></pre>
+    <p class="wynik">Scikit-learn nie liczy przedziałów. Jeśli trenujesz w sklearn, możesz zrobić bootstrap: wylosować mieszkania ze zwracaniem, dopasować model wiele razy i wziąć percentyle 2,5 i 97,5. Wynik wyjdzie zbliżony, ale nie identyczny, bo jest losowy:</p>
+<pre id="kod-sk"><span class="ln"><span class="k">from</span> sklearn.linear_model <span class="k">import</span> LinearRegression</span><span class="ln"><span class="k">from</span> sklearn.utils <span class="k">import</span> resample</span><span class="ln">nachylenia = []</span><span class="ln"><span class="k">for</span> i <span class="k">in</span> range(<span class="o">2000</span>):</span><span class="ln">    Xb, yb = resample(metraz.reshape(-1, 1), cena, random_state=i)</span><span class="ln">    nachylenia.append(LinearRegression().fit(Xb, yb).coef_[0])</span><span class="ln">print(np.percentile(nachylenia, [2.5, 97.5]).round(2))   <span class="c"># zbliżone do conf_int</span></span></pre>
+  </section>
+
+  <section aria-labelledby="h-pod">
+    <h2 id="h-pod"><span class="war">4 · Pod spodem</span> Skąd się bierze szerokość</h2>
+    <div class="box">
+      <div class="wzor">
+        <span class="cz" data-pokaz="b1">b₁</span> ± <span class="cz" data-pokaz="t">t</span> · <span class="cz" data-pokaz="se">SE</span>,
+        &nbsp; <span class="cz" data-pokaz="se">SE</span> = <span class="cz" data-pokaz="s">s</span> / √<span class="cz" data-pokaz="sxx">Σ(xᵢ − x̄)²</span>,
+        &nbsp; <span class="cz" data-pokaz="s">s</span> = √( Σ(yᵢ − ŷᵢ)² / (<span class="cz" data-pokaz="n">n</span> − 2) )
+      </div>
+      <dl class="legenda">
+        <dt data-pokaz="b1">b₁</dt><dd>nachylenie prostej, czyli ile tys. zł daje jeden m²</dd>
+        <dt data-pokaz="s">s</dt><dd>typowa pomyłka modelu (czerwone kreski): duże pomyłki dają szerszy przedział</dd>
+        <dt data-pokaz="sxx">Σ(xᵢ − x̄)²</dt><dd>jak bardzo rozstrzelone są metraże (zielona kreska): szerszy rozstrzał daje węższy przedział, bo prostą łatwiej „podeprzeć” na dalekich punktach</dd>
+        <dt data-pokaz="n">n</dt><dd>liczba mieszkań: więcej mieszkań to węższy przedział i mniejsze t</dd>
+        <dt data-pokaz="se">SE</dt><dd>błąd standardowy nachylenia: o ile typowo różniłyby się proste z innych próbek (szerokość wachlarza)</dd>
+        <dt data-pokaz="t">t</dt><dd>mnożnik z rozkładu t dla 95%: przy 8 mieszkaniach ok. 2,45, przy setkach ok. 1,96</dd>
+      </dl>
+    </div>
+    <p>Najedź na część wzoru, a podświetli się na wykresie i w kodzie.</p>
+<pre id="kod-petla"></pre>
+  </section>
+
+  <section aria-labelledby="h-wiele">
+    <h2 id="h-wiele"><span class="war">5 · Wiele cech</span> Z jednej cechy do wielu</h2>
+    <p><b>Sens.</b> Dokładamy drugą cechę: <b>liczbę pokoi</b>. W ogłoszeniach duże mieszkanie zwykle ma więcej pokoi, więc obie cechy mówią prawie to samo. Model musi rozdzielić „zasługę” za cenę między metraż i pokoje, a gdy cechy idą w parze, nie ma z czego tego rozdzielić. Suwak ustawia, jak mocno pokoje są powiązane z metrażem.</p>
+    <label class="suwak" for="r">Powiązanie pokoi z metrażem (korelacja r): <b id="r-et">0,50</b><input id="r" type="range" min="0" max="0.99" step="0.01" value="0.5"></label>
+    <div class="scena">
+      <svg id="wsp" viewBox="0 0 720 250" aria-label="Poziome słupki współczynników z wąsami przedziałów 95%"></svg>
+      <p class="podpis">Słupek = współczynnik, wąsy = przedział 95% (rysuje się je przez <code>plt.errorbar</code>). Zielony: współczynnik &gt; 0, czerwony: &lt; 0; pionowa linia = zero. Żeby metraż i pokoje dało się porównać, oba są w tys. zł na „typową zmianę” cechy (jedno odchylenie standardowe: ok. 19 m² albo ok. 1 pokój). Górny słupek to model z samym metrażem — punkt odniesienia. Skala osi dopasowuje się do najszerszego wąsa.</p>
+    </div>
+    <div class="liczby">
+      <div class="liczba"><span>VIF = 1 / (1 − r²)</span><b id="w-vif">1,33</b><i id="w-r">r w danych: 0,50</i></div>
+      <div class="liczba"><span>wąs metrażu: sam → z pokojami</span><b id="w-sz">±…</b><i id="w-x">…</i></div>
+      <div class="liczba"><span>co widać</span><i id="w-oc" style="font-size:15px">…</i></div>
+    </div>
+<pre id="kod-wiele"></pre>
+    <p><b>Wniosek.</b> Przewidywania prawie się nie zmieniają (oba modele dobrze trafiają ceny), ale <i>współczynniki</i> tracą sens: przedziały puchną mniej więcej √VIF razy (a przy innych danych współczynniki potrafią nawet zmienić znak). Przy r = 0,95 VIF ≈ 10, wąs metrażu jest ok. 3,7 razy dłuższy niż w modelu z samym metrażem, a przedział pokoi obejmuje zero. Dlatego przed czytaniem współczynników sprawdza się VIF i zostawia jedną cechę z pary (albo łączy je, np. „m² na pokój”).</p>
+    <p class="wynik">Pokoje są tu wygenerowane (stałe ziarno) tak, by korelacja z metrażem wynosiła dokładnie r — stąd ułamki. Ceny są te same 8 mieszkań co na górze (bez Twoich przesunięć). <b>Pod spodem:</b> <code>b = (XᵀX)⁻¹ Xᵀy</code>, <code>SE_j = s · √[(XᵀX)⁻¹]_jj</code>, <code>s² = Σ(y − ŷ)² / (n − 3)</code>, mnożnik t dla 5 stopni swobody = 2,571. Gdy kolumny metrażu i pokoi są prawie takie same, XᵀX jest „prawie nieodwracalna” i przekątna (XᵀX)⁻¹ rośnie — to właśnie VIF.</p>
+  </section>
+
+  <section aria-labelledby="h-wynika">
+    <h2 id="h-wynika"><span class="war">6 · Co z tego wynika</span></h2>
+    <div class="strefy">
+      <div class="strefa"><i style="background:var(--good)"></i><p><b>Przedział wąski i daleko od zera</b> (np. 2,5–3,6): metraż na pewno wpływa na cenę, a wielkość efektu jest dobrze znana. Możesz to raportować.</p></div>
+      <div class="strefa"><i style="background:var(--accent)"></i><p><b>Przedział szeroki</b> (np. 0,5–5,5): kierunek jest pewny, ale wielkość nie. Zbierz więcej danych albo dane z szerszym rozstrzałem metraży.</p></div>
+      <div class="strefa"><i style="background:var(--bad)"></i><p><b>Przedział obejmuje 0</b> (np. −0,8–2,1): na tych danych nie da się powiedzieć, że cecha w ogóle wpływa na cenę. To ta sama informacja co p-value powyżej 0,05 w tabeli statsmodels.</p></div>
+    </div>
+    <p>W uczeniu maszynowym częściej patrzy się na błąd na zbiorze testowym niż na przedziały. Przedziały wracają, gdy trzeba komuś <i>wytłumaczyć</i> model albo podać prognozę z marginesem błędu, np. „cena 200–260 tys.” zamiast „231 tys.”.</p>
+  </section>
+
+  <section class="box zad" aria-labelledby="h-zad">
+    <h2 id="h-zad"><span class="war">7 · Zadania</span></h2>
+    <p><b>A.</b> Przeciągaj mieszkania tak, żeby przedział nachylenia objął 0, czyli żeby dane „przestały dowodzić”, że metraż wpływa na cenę.</p>
+    <div class="zad-stan" id="zad-a" aria-live="polite"></div>
+    <p><b>B.</b> Wróć do 8 mieszkań i dokładaj nowe (+ mieszkanie), aż przedział nachylenia będzie węższy niż ±0,30 tys. zł/m². Ile mieszkań było potrzebnych?</p>
+    <div class="zad-stan" id="zad-b" aria-live="polite"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const START = [[30, 148], [38, 147], [45, 192], [52, 200], [60, 246], [68, 248], [75, 285], [85, 303]];
+  let P = START.map(p => p.slice()), x0 = 60, pokaz = { wach: true, pas1: true, pas2: true }, dodane = 0;
+  const XMIN = 20, XMAX = 100, YMIN = 50, YMAX = 400;
+  const L = 58, R = 700, T = 16, B = 380;
+  const sx = v => L + (v - XMIN) / (XMAX - XMIN) * (R - L), sy = v => B - (v - YMIN) / (YMAX - YMIN) * (B - T);
+  const ix = p => XMIN + (p - L) / (R - L) * (XMAX - XMIN), iy = p => YMIN + (B - p) / (B - T) * (YMAX - YMIN);
+  const pl = (v, d = 1) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d).replace('.', ',');
+  const TT = [0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042];
+  const tkr = df => df <= 30 ? TT[df] : 1.96 + 2.4 / df;
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = document.getElementById('scena'), root = document.getElementById('widok');
+
+  function ols(pts) {
+    const n = pts.length, xb = pts.reduce((a, p) => a + p[0], 0) / n, yb = pts.reduce((a, p) => a + p[1], 0) / n;
+    let sxx = 0, sxy = 0; pts.forEach(p => { sxx += (p[0] - xb) ** 2; sxy += (p[0] - xb) * (p[1] - yb); });
+    const b1 = sxx ? sxy / sxx : 0, b0 = yb - b1 * xb;
+    let sse = 0; pts.forEach(p => { sse += (p[1] - (b0 + b1 * p[0])) ** 2; });
+    const df = n - 2, s = df > 0 ? Math.sqrt(sse / df) : 0, t = df > 0 ? tkr(df) : 0, se = sxx ? s / Math.sqrt(sxx) : 0;
+    const polM = x => t * s * Math.sqrt(1 / n + (x - xb) ** 2 / sxx), polO = x => t * s * Math.sqrt(1 + 1 / n + (x - xb) ** 2 / sxx);
+    return { n, xb, yb, sxx, b0, b1, sse, df, s, t, se, polM, polO };
+  }
+  // „inne możliwe próbki”: te same metraże, pomyłki modelu wylosowane od nowa (stałe ziarno, żeby obraz nie migał)
+  function wachlarz(m) {
+    let z = 7; const los = () => { z = (z * 1103515245 + 12345) % 2147483648; return z / 2147483648; };
+    const reszty = P.map(p => p[1] - (m.b0 + m.b1 * p[0])), linie = [];
+    for (let k = 0; k < 40; k++) {
+      const nowe = P.map(p => [p[0], m.b0 + m.b1 * p[0] + reszty[Math.floor(los() * reszty.length)] * Math.sqrt(P.length / Math.max(1, m.df))]);
+      const w = ols(nowe); linie.push([w.b0, w.b1]);
+    }
+    return linie;
+  }
+
+  function rysuj() {
+    const m = ols(P);
+    svg.textContent = '';
+    for (let v = 100; v < YMAX; v += 50) { svg.appendChild(el('line', { x1: L, x2: R, y1: sy(v), y2: sy(v), class: 'siatka' })); const t = el('text', { x: L - 8, y: sy(v) + 4, class: 'tick', 'text-anchor': 'end' }); t.textContent = v; svg.appendChild(t); }
+    for (let v = XMIN; v <= XMAX; v += 10) { const t = el('text', { x: sx(v), y: B + 20, class: 'tick', 'text-anchor': 'middle' }); t.textContent = v; svg.appendChild(t); }
+    svg.appendChild(el('line', { x1: L, x2: R, y1: B, y2: B, class: 'os' })); svg.appendChild(el('line', { x1: L, x2: L, y1: T, y2: B, class: 'os' }));
+    const ex = el('text', { x: R, y: B + 40, class: 'tick', 'text-anchor': 'end' }); ex.textContent = 'metraż (m²)'; svg.appendChild(ex);
+    const ey = el('text', { x: L + 6, y: T + 12, class: 'tick' }); ey.textContent = 'tys. zł'; svg.appendChild(ey);
+    const clip = el('clipPath', { id: 'okno' }); clip.appendChild(el('rect', { x: L, y: T, width: R - L, height: B - T })); svg.appendChild(clip);
+    const g = el('g', { 'clip-path': 'url(#okno)' }); svg.appendChild(g);
+    if (m.df > 0) {
+      const xs = []; for (let v = XMIN; v <= XMAX; v += 1) xs.push(v);
+      const pas = (f, cls) => { const gora = xs.map(v => sx(v) + ',' + sy(m.b0 + m.b1 * v + f(v))), dol = xs.slice().reverse().map(v => sx(v) + ',' + sy(m.b0 + m.b1 * v - f(v))); g.appendChild(el('polygon', { points: gora.concat(dol).join(' '), class: cls })); };
+      if (pokaz.pas2) pas(m.polO, 'pas2');
+      if (pokaz.pas1) pas(m.polM, 'pas1');
+      if (pokaz.wach) wachlarz(m).forEach(([b0, b1]) => g.appendChild(el('line', { x1: sx(XMIN), x2: sx(XMAX), y1: sy(b0 + b1 * XMIN), y2: sy(b0 + b1 * XMAX), class: 'wach' })));
+    }
+    P.forEach(p => g.appendChild(el('line', { x1: sx(p[0]), x2: sx(p[0]), y1: sy(p[1]), y2: sy(m.b0 + m.b1 * p[0]), class: 'reszta' })));
+    g.appendChild(el('line', { x1: sx(XMIN), x2: sx(XMAX), y1: sy(m.b0 + m.b1 * XMIN), y2: sy(m.b0 + m.b1 * XMAX), class: 'prosta' }));
+    // nowe mieszkanie: pionowa linia i oba przedziały
+    const yh = m.b0 + m.b1 * x0;
+    g.appendChild(el('line', { x1: sx(x0), x2: sx(x0), y1: T, y2: B, class: 'x0' }));
+    if (m.df > 0) {
+      g.appendChild(el('line', { x1: sx(x0) + 6, x2: sx(x0) + 6, y1: sy(yh - m.polO(x0)), y2: sy(yh + m.polO(x0)), class: 'x0-k2' }));
+      g.appendChild(el('line', { x1: sx(x0), x2: sx(x0), y1: sy(yh - m.polM(x0)), y2: sy(yh + m.polM(x0)), class: 'x0-k1' }));
+    }
+    // rozstrzał metraży (podstawa Σ(x − x̄)²): od najmniejszego do największego, pod osią
+    const xsP = P.map(p => p[0]);
+    svg.appendChild(el('line', { x1: sx(Math.min(...xsP)), x2: sx(Math.max(...xsP)), y1: B + 30, y2: B + 30, class: 'rozrzut' }));
+    P.forEach((p, i) => {
+      const c = el('circle', { cx: sx(p[0]), cy: sy(p[1]), r: 9, class: 'pt', tabindex: 0, role: 'button', 'aria-label': 'mieszkanie ' + p[0] + ' m², ' + p[1] + ' tys. zł; strzałki przesuwają' });
+      c.addEventListener('pointerdown', e => { e.preventDefault(); ciagnij(i, e); });
+      c.addEventListener('keydown', e => {
+        const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (!d) return; e.preventDefault();
+        P[i][0] = Math.max(XMIN, Math.min(XMAX, P[i][0] + d[0])); P[i][1] = Math.max(YMIN, Math.min(YMAX, P[i][1] + d[1])); odswiez(); svg.querySelectorAll('.pt')[i].focus();
+      });
+      svg.appendChild(c);
+    });
+    return m;
+  }
+
+  function ciagnij(i, e0) {
+    const ruch = e => {
+      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+      const X = (e.clientX - r.left) * vb.width / r.width, Y = (e.clientY - r.top) * vb.height / r.height;
+      P[i] = [Math.round(Math.max(XMIN, Math.min(XMAX, ix(X)))), Math.round(Math.max(YMIN, Math.min(YMAX, iy(Y))))];
+      odswiez();
+    };
+    const koniec = () => { window.removeEventListener('pointermove', ruch); window.removeEventListener('pointerup', koniec); };
+    window.addEventListener('pointermove', ruch); window.addEventListener('pointerup', koniec); ruch(e0);
+  }
+
+  const ln = (t, cz) => '<span class="ln"' + (cz ? ' data-cz="' + cz + '"' : '') + '>' + t + '</span>';
+  function kodSM(m) {
+    const yh = m.b0 + m.b1 * x0;
+    return ln('<span class="k">import</span> numpy <span class="k">as</span> np')
+      + ln('<span class="k">import</span> statsmodels.api <span class="k">as</span> sm')
+      + ln('<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt')
+      + ln('')
+      + ln('metraz = np.array([' + P.map(p => p[0]).join(', ') + '])', 'n sxx')
+      + ln('cena = np.array([' + P.map(p => p[1]).join(', ') + '])', 'n')
+      + ln('X = sm.add_constant(metraz)               <span class="c"># kolumna jedynek = wyraz wolny</span>')
+      + ln('model = sm.OLS(cena, X).fit()')
+      + ln('b0, b1 = model.params', 'b1')
+      + ln('lo, hi = model.conf_int(0.05)[1]          <span class="c"># wiersz 1 = nachylenie</span>', 'se t')
+      + ln('print(f"nachylenie: {b1:.2f}  95%: {lo:.2f} – {hi:.2f}")')
+      + ln('<span class="o">nachylenie: ' + m.b1.toFixed(2) + '  95%: ' + (m.b1 - m.t * m.se).toFixed(2) + ' – ' + (m.b1 + m.t * m.se).toFixed(2) + '</span>')
+      + ln('p = model.get_prediction(np.array([[1, ' + x0 + ']])).summary_frame(alpha=0.05).iloc[0]')
+      + ln('print(f"średnia cena ' + x0 + ' m²: {p[\'mean\']:.1f} ({p[\'mean_ci_lower\']:.1f}–{p[\'mean_ci_upper\']:.1f})")')
+      + ln('<span class="o">średnia cena ' + x0 + ' m²: ' + yh.toFixed(1) + ' (' + (yh - m.polM(x0)).toFixed(1) + '–' + (yh + m.polM(x0)).toFixed(1) + ')</span>')
+      + ln('print(f"jedno mieszkanie ' + x0 + ' m²: ({p[\'obs_ci_lower\']:.1f}–{p[\'obs_ci_upper\']:.1f})")')
+      + ln('<span class="o">jedno mieszkanie ' + x0 + ' m²: (' + (yh - m.polO(x0)).toFixed(1) + '–' + (yh + m.polO(x0)).toFixed(1) + ')</span>');
+  }
+  function kodPetla(m) {
+    return ln('n = len(metraz)', 'n')
+      + ln('xs, ys = metraz.mean(), cena.mean()')
+      + ln('sxx = sum((x - xs) ** 2 <span class="k">for</span> x <span class="k">in</span> metraz)         <span class="c"># rozstrzał metraży = ' + m.sxx.toFixed(1) + '</span>', 'sxx')
+      + ln('sxy = sum((x - xs) * (y - ys) <span class="k">for</span> x, y <span class="k">in</span> zip(metraz, cena))')
+      + ln('b1 = sxy / sxx                                <span class="c"># nachylenie = ' + m.b1.toFixed(2) + '</span>', 'b1')
+      + ln('b0 = ys - b1 * xs')
+      + ln('sse = sum((y - (b0 + b1 * x)) ** 2 <span class="k">for</span> x, y <span class="k">in</span> zip(metraz, cena))', 's')
+      + ln('s = (sse / (n - 2)) ** 0.5                    <span class="c"># typowa pomyłka = ' + m.s.toFixed(2) + ' tys.</span>', 's n')
+      + ln('se = s / sxx ** 0.5                           <span class="c"># błąd standardowy = ' + m.se.toFixed(3) + '</span>', 'se')
+      + ln('<span class="k">from</span> scipy <span class="k">import</span> stats')
+      + ln('t = stats.t.ppf(0.975, df=n - 2)               <span class="c"># mnożnik = ' + m.t.toFixed(3) + '</span>', 't n')
+      + ln('print(f"{b1 - t * se:.2f} – {b1 + t * se:.2f}")', 'b1 t se')
+      + ln('<span class="o">' + (m.b1 - m.t * m.se).toFixed(2) + ' – ' + (m.b1 + m.t * m.se).toFixed(2) + '</span>');
+  }
+
+  function odswiez() {
+    const m = rysuj(), yh = m.b0 + m.b1 * x0, lo = m.b1 - m.t * m.se, hi = m.b1 + m.t * m.se;
+    document.getElementById('x0-et').textContent = x0 + ' m²';
+    document.getElementById('v-b1').textContent = pl(m.b1, 2);
+    document.getElementById('v-b1ci').textContent = '95%: ' + pl(lo, 2) + ' – ' + pl(hi, 2) + ' (±' + pl(m.t * m.se, 2) + ')';
+    document.getElementById('v-x0a').textContent = 'średnia cena ' + x0 + ' m² (złoty pas)';
+    document.getElementById('v-x0b').textContent = 'jedno mieszkanie ' + x0 + ' m² (niebieski pas)';
+    document.getElementById('v-m').textContent = pl(yh) + ' tys. zł';
+    document.getElementById('v-o').textContent = pl(yh) + ' tys. zł';
+    document.getElementById('v-mci').textContent = '95%: ' + pl(yh - m.polM(x0)) + ' – ' + pl(yh + m.polM(x0));
+    document.getElementById('v-oci').textContent = '95%: ' + pl(yh - m.polO(x0)) + ' – ' + pl(yh + m.polO(x0));
+    document.getElementById('kod-sm').innerHTML = kodSM(m);
+    document.getElementById('kod-petla').innerHTML = kodPetla(m);
+    const za = document.getElementById('zad-a'), okA = lo <= 0 && hi >= 0;
+    za.textContent = (okA ? '✓ Przedział obejmuje 0: ' : 'teraz: ') + pl(lo, 2) + ' – ' + pl(hi, 2) + (okA ? '. Dane nie dowodzą wpływu metrażu.' : '');
+    za.classList.toggle('ok', okA);
+    const zb = document.getElementById('zad-b'), okB = m.t * m.se < 0.30;
+    zb.textContent = (okB ? '✓ ' : '') + 'mieszkań: ' + m.n + ' · szerokość ±' + pl(m.t * m.se, 2) + (okB ? ' — udało się!' : '');
+    zb.classList.toggle('ok', okB);
+  }
+
+  // przewidź → sprawdź
+  document.querySelectorAll('.opcje button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.opcje button').forEach(o => o.className = o.dataset.x === 'b' ? 'wybor-ok' : (o === b ? 'wybor-zle' : ''));
+    const m = ols(P);
+    document.getElementById('werdykt').innerHTML = (b.dataset.x === 'b' ? '✓ Dobrze. ' : 'Nie tym razem. ') + 'Najwęższy jest w środku danych, przy średnim metrażu ' + pl(m.xb) + ' m² (±' + pl(m.polM(m.xb)) + ' tys.). Przy 20 m² ma już ±' + pl(m.polM(20)) + ', a przy 100 m² ±' + pl(m.polM(100)) + '. Przesuń suwak „Nowe mieszkanie” i patrz na złotą kreskę.';
+  }));
+  const przel = (id, k) => document.getElementById(id).addEventListener('click', e => { pokaz[k] = !pokaz[k]; e.currentTarget.setAttribute('aria-pressed', pokaz[k]); odswiez(); });
+  przel('b-wach', 'wach'); przel('b-pas1', 'pas1'); przel('b-pas2', 'pas2');
+  let z = 11; const los = () => { z = (z * 1103515245 + 12345) % 2147483648; return z / 2147483648; };
+  document.getElementById('dodaj').addEventListener('click', () => {
+    const x = Math.round(25 + los() * 70), szum = (los() + los() + los() - 1.5) * 24;
+    P.push([x, Math.round(Math.max(YMIN, Math.min(YMAX, 40 + 3.2 * x + szum)))]); odswiez();
+  });
+  document.getElementById('usun').addEventListener('click', () => { if (P.length > 3) { P.pop(); odswiez(); } });
+  document.getElementById('reset').addEventListener('click', () => { P = START.map(p => p.slice()); z = 11; odswiez(); });
+  document.getElementById('x0').addEventListener('input', e => { x0 = +e.target.value; odswiez(); });
+
+  const czesc = t => t && t.closest ? t.closest('[data-pokaz]') : null;
+  document.addEventListener('mouseover', ev => { const c = czesc(ev.target); root.dataset.hl = c ? c.dataset.pokaz : ''; });
+  document.addEventListener('click', ev => { const c = czesc(ev.target); if (c) root.dataset.hl = root.dataset.hl === c.dataset.pokaz ? '' : c.dataset.pokaz; });
+  odswiez();
+})();
+</script>
+<script>
+// 5 · Z jednej cechy do wielu — regresja 2 cech liczona w JS ((XᵀX)⁻¹ 3×3), SE z przekątnej.
+(function () {
+  const MET = [30, 38, 45, 52, 60, 68, 75, 85], CENA = [148, 147, 192, 200, 246, 248, 285, 303], N = 8, T5 = 2.57058, T6 = 2.44691;   // t(0.975) dla 5 i 6 stopni swobody
+  const pl = (v, d = 2) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d).replace('.', ',');
+  const sr = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const sd = a => { const m = sr(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+  const kor = (a, b) => { const ma = sr(a), mb = sr(b); let sab = 0, saa = 0, sbb = 0; a.forEach((v, i) => { sab += (v - ma) * (b[i] - mb); saa += (v - ma) ** 2; sbb += (b[i] - mb) ** 2; }); return sab / Math.sqrt(saa * sbb); };
+  // stały „szum” pokoi: ziarno 2026, wyśrodkowany, prostopadły do metrażu, odchylenie 1
+  const SZUM = (() => {
+    let z = 2026; const los = () => { z = (z * 1103515245 + 12345) % 2147483648; return z / 2147483648; };
+    const zm = MET.map(v => (v - sr(MET)) / sd(MET));
+    let e = MET.map(() => los() - 0.5); const me = sr(e); e = e.map(v => v - me);
+    const rzut = e.reduce((s, v, i) => s + v * zm[i], 0) / zm.reduce((s, v) => s + v * v, 0);
+    e = e.map((v, i) => v - rzut * zm[i]); const se = sd(e); return e.map(v => v / se);
+  })();
+  function pokoje(r) {
+    const zm = MET.map(v => (v - sr(MET)) / sd(MET));
+    return zm.map((v, i) => Math.round((2.75 + r * v + Math.sqrt(1 - r * r) * SZUM[i]) * 100) / 100);
+  }
+  function odwr3(A) {
+    const [a, b, c] = A[0], [d, e, f] = A[1], [g, h, k] = A[2];
+    const det = a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g);
+    return [[(e * k - f * h) / det, (c * h - b * k) / det, (b * f - c * e) / det],
+            [(f * g - d * k) / det, (a * k - c * g) / det, (c * d - a * f) / det],
+            [(d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det]];
+  }
+  function policz(r) {
+    const P = pokoje(r), X = MET.map((m, i) => [1, m, P[i]]);
+    const XtX = [0, 1, 2].map(i => [0, 1, 2].map(j => X.reduce((s, w) => s + w[i] * w[j], 0)));
+    const Xty = [0, 1, 2].map(i => X.reduce((s, w, n) => s + w[i] * CENA[n], 0));
+    const inv = odwr3(XtX), b = inv.map(w => w.reduce((s, v, j) => s + v * Xty[j], 0));
+    const sse = X.reduce((s, w, n) => s + (CENA[n] - (b[0] + b[1] * w[1] + b[2] * w[2])) ** 2, 0), s2 = sse / (N - 3);
+    const se = [0, 1, 2].map(j => Math.sqrt(s2 * inv[j][j]));
+    // model z samym metrażem (punkt odniesienia)
+    const xm = sr(MET), ym = sr(CENA); let sxx = 0, sxy = 0; MET.forEach((v, i) => { sxx += (v - xm) ** 2; sxy += (v - xm) * (CENA[i] - ym); });
+    const b1 = sxy / sxx, s1 = Math.sqrt(MET.reduce((s, v, i) => s + (CENA[i] - (ym - b1 * xm + b1 * v)) ** 2, 0) / (N - 2)), se1 = s1 / Math.sqrt(sxx);
+    const rr = kor(MET, P);
+    return { P, b, se, ci: [0, 1, 2].map(j => [b[j] - T5 * se[j], b[j] + T5 * se[j]]), b1, se1, ci1: [b1 - T6 * se1, b1 + T6 * se1], r: rr, vif: 1 / (1 - rr * rr), sdM: sd(MET), sdP: sd(P) };
+  }
+  window.ZyweWiele = { policz, pokoje };   // do sprawdzania liczb (np. porównanie ze statsmodels)
+
+  const NS = 'http://www.w3.org/2000/svg', el = (t, a, tx) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (tx !== undefined) e.textContent = tx; return e; };
+  const svg = document.getElementById('wsp');
+  function rysuj(m) {
+    const wiersze = [
+      ['metraż (sam)', m.b1 * m.sdM, m.ci1.map(v => v * m.sdM)],
+      ['metraż (+ pokoje)', m.b[1] * m.sdM, m.ci[1].map(v => v * m.sdM)],
+      ['pokoje (+ metraż)', m.b[2] * m.sdP, m.ci[2].map(v => v * m.sdP)]];
+    const zasieg = Math.max(80, ...wiersze.flatMap(w => w[2].map(Math.abs))) * 1.08;
+    const L = 170, R = 600, sx = v => L + (v + zasieg) / (2 * zasieg) * (R - L);
+    svg.textContent = '';
+    const krok = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000].find(k => zasieg / k <= 4) || 5000;
+    for (let v = -Math.floor(zasieg / krok) * krok; v <= zasieg; v += krok) {
+      svg.appendChild(el('line', { x1: sx(v), x2: sx(v), y1: 14, y2: 206, class: 'siatka' }));
+      svg.appendChild(el('text', { x: sx(v), y: 226, class: 'tick', 'text-anchor': 'middle' }, (v < 0 ? '−' : '') + Math.abs(v)));
+    }
+    svg.appendChild(el('text', { x: R, y: 246, class: 'tick', 'text-anchor': 'end' }, 'tys. zł na typową zmianę cechy'));
+    wiersze.forEach(([et, w, [lo, hi]], i) => {
+      const y = 44 + i * 62, kol = w >= 0 ? 'var(--good)' : 'var(--bad)', zero = lo <= 0 && hi >= 0;
+      svg.appendChild(el('text', { x: L - 12, y: y + 5, class: 'tick', 'text-anchor': 'end', style: 'font-size:13px;fill:var(--ink)' }, et));
+      svg.appendChild(el('rect', { x: Math.min(sx(0), sx(w)), y: y - 13, width: Math.max(1, Math.abs(sx(w) - sx(0))), height: 26, rx: 3, style: 'fill:' + kol + ';opacity:.75' }));
+      svg.appendChild(el('line', { x1: sx(lo), x2: sx(hi), y1: y, y2: y, style: 'stroke:var(--ink);stroke-width:2' }));
+      [lo, hi].forEach(v => svg.appendChild(el('line', { x1: sx(v), x2: sx(v), y1: y - 9, y2: y + 9, style: 'stroke:var(--ink);stroke-width:2' })));
+      svg.appendChild(el('circle', { cx: sx(w), cy: y, r: 4.5, style: 'fill:var(--ink)' }));
+      svg.appendChild(el('text', { x: R + 10, y: y - 4, class: 'tick', style: 'fill:var(--ink)' }, pl(w, 1)));
+      svg.appendChild(el('text', { x: R + 10, y: y + 13, class: 'tick', style: zero ? 'fill:var(--bad)' : '' }, zero ? 'obejmuje 0' : pl(lo, 0) + '…' + pl(hi, 0)));
+    });
+    svg.appendChild(el('line', { x1: sx(0), x2: sx(0), y1: 10, y2: 210, class: 'os', style: 'stroke-width:2' }));
+  }
+  const ln = (t) => '<span class="ln">' + t + '</span>';
+  function odswiez() {
+    const r = +document.getElementById('r').value, m = policz(r);
+    document.getElementById('r-et').textContent = pl(r);
+    rysuj(m);
+    const szS = T6 * m.se1 * m.sdM, szW = T5 * m.se[1] * m.sdM;
+    document.getElementById('w-vif').textContent = pl(m.vif, m.vif < 10 ? 2 : 1);
+    document.getElementById('w-r').textContent = 'r w danych: ' + pl(m.r) + ' · √VIF = ' + pl(Math.sqrt(m.vif));
+    document.getElementById('w-sz').textContent = '±' + pl(szS, 1) + ' → ±' + pl(szW, 1);
+    document.getElementById('w-x').textContent = 'wąs dłuższy ' + pl(szW / szS, 1) + '×';
+    const zeroP = m.ci[2][0] <= 0 && m.ci[2][1] >= 0, zeroM = m.ci[1][0] <= 0 && m.ci[1][1] >= 0;
+    document.getElementById('w-oc').innerHTML = m.vif > 10 ? '⚠ <b>VIF &gt; 10</b>: cechy mówią prawie to samo, współczynniki są niewiarygodne' + (zeroM || zeroP ? ' (przedział ' + (zeroM && zeroP ? 'obu cech' : zeroM ? 'metrażu' : 'pokoi') + ' obejmuje 0)' : '') + '.'
+      : m.vif > 5 ? '• <b>VIF 5–10</b>: wąsy wyraźnie puchną — ostrożnie z czytaniem współczynników.'
+      : '✓ <b>VIF &lt; 5</b>: każda cecha wnosi coś swojego, przedziały prawie jak przy samym metrażu.';
+    const f = v => v.toFixed(2), p = m.P;
+    document.getElementById('kod-wiele').innerHTML =
+      ln('<span class="k">import</span> pandas <span class="k">as</span> pd')
+      + ln('<span class="k">import</span> statsmodels.api <span class="k">as</span> sm')
+      + ln('<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt')
+      + ln('')
+      + ln('X = pd.DataFrame({"metraz": [' + MET.join(', ') + '],')
+      + ln('                  "pokoje": [' + p.map(v => v.toFixed(2)).join(', ') + ']})')
+      + ln('cena = [' + CENA.join(', ') + ']')
+      + ln('model = sm.OLS(cena, sm.add_constant(X)).fit()')
+      + ln('<span class="k">for</span> nazwa, (od, do) <span class="k">in</span> model.conf_int().iterrows():   <span class="c"># przedziały 95% (surowe jednostki)</span>')
+      + ln('    print(f"{nazwa:7s} {od:8.2f} {do:8.2f}")')
+      + ['const', 'metraz', 'pokoje'].map((n, j) => ln('<span class="o">' + n.padEnd(7) + ' ' + f(m.ci[j][0]).padStart(8) + ' ' + f(m.ci[j][1]).padStart(8) + '</span>')).join('')
+      + ln('r = X["metraz"].corr(X["pokoje"])')
+      + ln('print(round(1 / (1 - r ** 2), 2))          <span class="c"># VIF</span>')
+      + ln('<span class="o">' + m.vif.toFixed(2) + '</span>')
+      + ln('')
+      + ln('<span class="c"># wykres współczynników: współczynnik × odchylenie cechy, wąsy = przedział</span>')
+      + ln('sd = X.std()')
+      + ln('wsp = model.params[["metraz", "pokoje"]] * sd')
+      + ln('ci = model.conf_int().loc[["metraz", "pokoje"]].mul(sd, axis=0)')
+      + ln('plt.errorbar(wsp, [0, 1], xerr=[wsp - ci[0], ci[1] - wsp], fmt="o")')
+      + ln('plt.axvline(0, color="gray")');
+  }
+  document.getElementById('r').addEventListener('input', odswiez);
+  odswiez();
+})();
+</script>

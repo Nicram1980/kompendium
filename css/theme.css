@@ -1,0 +1,38 @@
+/* Zmienne kolorów, czcionki bazowe, reset. */
+  :root {
+    --ink: #1b1f2a; --ink-2: #2d3345; --paper: #f7f2e7; --paper-2: #efe7d6;
+    --brass: #c9a15a; --moss: #4f7a5c; --rust: #a8442f; --blue: #4a7a96;
+    --text-dark: #2a2a26; --text-muted: #6b6558;
+    /* WSPÓLNA PALETA RYSUNKÓW LABORATORIUM (v90) — te same wartości co window.LAB_KOLORY w js/lab-kolory.js */
+    --lab-czarny: #23262f;
+    --lab-szary: #6b6558;
+    --lab-szary-jasny: #9a907c;
+    --lab-siatka: #d9cfbb;
+    --lab-papier: #fbf8f1;
+    --lab-niebieski: #3d6a8a;
+    --lab-zielony: #3f7a52;
+    --lab-czerwony: #c62f22;
+    --lab-pomaranczowy: #dd7826;
+    --lab-zloty: #c9a15a;
+    --lab-zloty-ciemny: #8a6d2f;
+    --lab-fioletowy: #7b4fa0;
+    --lab-turkusowy: #2a7575;
+    --lab-pomaranczowy-tekst: #b0570f;   /* ta sama barwa co --lab-pomaranczowy, ciemniejsza do napisów (kontrast ≥ 4.5:1) */
+    --lab-opis: #4f493d;   /* opisy i podpisy na kremowym tle: kontrast ≥ 4.5:1 (ok. 8:1 na #fbf8f1) */
+  }
+  /* kolory słów w podpisach pod rysunkami („<b class="k-czerwony">czerwona kreska</b>”) — dokładnie te z rysunku */
+  .k-czarny { color: var(--lab-czarny); }
+  .k-szary { color: var(--lab-szary); }
+  .k-szary-jasny { color: var(--lab-szary); }
+  .k-niebieski { color: var(--lab-niebieski); }
+  .k-zielony { color: var(--lab-zielony); }
+  .k-czerwony { color: var(--lab-czerwony); }
+  .k-pomaranczowy { color: var(--lab-pomaranczowy-tekst); }
+  .k-zloty-ciemny { color: var(--lab-zloty-ciemny); }
+  .k-fioletowy { color: var(--lab-fioletowy); }
+  .k-turkusowy { color: var(--lab-turkusowy); }
+  .k-zloty { color: var(--lab-zloty-ciemny); }   /* złoty napis na kremowym tle: ciemniejszy odcień tej samej barwy */
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); font-family: 'Spectral', serif; color: var(--text-dark); min-height: 100vh; }
+[hidden] { display: none !important; }   /* atrybut hidden zawsze wygrywa z display:flex/grid klas (np. .gr-blok w filtrze Słownika) */

@@ -1,0 +1,90 @@
+[
+ {
+  "id": "metoda-py-none",
+  "nazwa": "None  /  is None",
+  "regula": "None to specjalna wartość „brak wartości”; sprawdza się ją przez is None.",
+  "opis": "<ul><li><code>None</code> — jedyna wartość typu <code>NoneType</code>; oznacza „nic tu nie ma” (np. brak wyniku, nieuzupełnione pole);</li><li><code>x is None</code> — prawda, gdy <code>x</code> to <code>None</code>; zalecane zamiast <code>x == None</code>;</li><li><code>x is not None</code> — odwrotność;</li><li>w warunku <code>None</code> zachowuje się jak fałsz.</li></ul><p><strong>⟳ Podobne / różnica:</strong> funkcja bez <code>return</code> oddaje właśnie <code>None</code> (<a class=\"analiza-xlink\" data-id=\"metoda-py-return-vs-print\"><code>return</code> a <code>print</code></a>); brak danych w pandas to <code>NaN</code>, nie <code>None</code>.</p>",
+  "przyklad": "# (pole, którego jeszcze nie uzupełniono)\ntelefon = None\nprint(telefon is None)\nprint(telefon is not None)",
+  "wynik": "True\nFalse"
+ },
+ {
+  "id": "metoda-py-reversed",
+  "nazwa": "reversed()",
+  "regula": "reversed zwraca elementy kolekcji w odwrotnej kolejności, nie zmieniając oryginału.",
+  "opis": "<ul><li>argument — lista, krotka, napis albo <code>range</code>;</li><li>zwraca leniwy iterator — do listy przez <code>list(...)</code>;</li><li>oryginał zostaje bez zmian.</li></ul><p><strong>⟳ Podobne / różnica:</strong> <a class=\"analiza-xlink\" data-id=\"metoda-porzadkowanie-i-wyszukiwanie-w-liscie-2\"><code>lista.reverse()</code></a> odwraca listę w miejscu i zwraca <code>None</code>; wycinek <code>[::-1]</code> tworzy odwróconą kopię.</p>",
+  "przyklad": "kolejka = [\"Ala\", \"Bob\", \"Cyryl\"]\nprint(list(reversed(kolejka)))\nprint(kolejka)",
+  "wynik": "['Cyryl', 'Bob', 'Ala']\n['Ala', 'Bob', 'Cyryl']"
+ },
+ {
+  "id": "metoda-py-porownanie-z-poprzednim",
+  "nazwa": "porównanie z poprzednim elementem",
+  "regula": "pętla od drugiego elementu (range(1, len(x))) porównuje każdy element z poprzednim.",
+  "opis": "<ul><li><code>range(1, len(x))</code> — zaczynamy od 1, bo element 0 nie ma poprzednika;</li><li><code>x[i]</code> — bieżący element, <code>x[i - 1]</code> — poprzedni;</li><li>wyników jest o jeden mniej niż elementów.</li></ul><p><strong>⟳ Podobne / różnica:</strong> w NumPy to samo robi jedną funkcją <a class=\"analiza-xlink\" data-id=\"metoda-numpy-dodatkowe-funkcje-28\"><code>np.diff</code></a>, a zmianę procentową w pandas — <a class=\"analiza-xlink\" data-id=\"metoda-pandas-leksykon-dodatkowe-24\"><code>pct_change</code></a>.</p>",
+  "przyklad": "# (temperatura dzień po dniu)\ntemperatury = [3, 5, -1, 8]\nfor i in range(1, len(temperatury)):\n    zmiana = temperatury[i] - temperatury[i - 1]\n    print(i, zmiana)",
+  "wynik": "1 2\n2 -6\n3 9"
+ },
+ {
+  "id": "metoda-py-return-vs-print",
+  "nazwa": "return  a  print",
+  "regula": "return ODDAJE wynik z funkcji do dalszego użycia, a print tylko POKAZUJE go na ekranie.",
+  "opis": "<ul><li><code>return wynik</code> — funkcja kończy działanie i oddaje wartość; można ją zapisać w zmiennej albo przekazać dalej;</li><li><code>print(wynik)</code> — wypisuje tekst, ale funkcja nadal niczego nie oddaje;</li><li>funkcja bez <code>return</code> oddaje <code>None</code> — stąd częsty błąd „dostaję None”.</li></ul><p><strong>⟳ Podobne / różnica:</strong> <a class=\"analiza-xlink\" data-id=\"metoda-definiowanie-funkcji-i-parametry-domyslne-3\"><code>return</code></a> — sam mechanizm; <a class=\"analiza-xlink\" data-id=\"metoda-py-none\"><code>None</code></a> — co dostajesz bez <code>return</code>.</p>",
+  "przyklad": "def podwoj_print(a):\n    print(a * 2)\n\ndef podwoj_return(a):\n    return a * 2\n\nx = podwoj_print(5)\ny = podwoj_return(5)\nprint(x, y)",
+  "wynik": "10\nNone 10"
+ },
+ {
+  "id": "metoda-py-argumenty-nazwane",
+  "nazwa": "argumenty nazwane  f(x, nazwa=wartość)",
+  "regula": "przy wywołaniu można podać argument po nazwie parametru — wtedy kolejność nie ma znaczenia.",
+  "opis": "<ul><li><code>f(60, 50, 10)</code> — pozycyjnie: wartości trafiają do parametrów po kolei;</li><li><code>f(60, sigma=10, mu=50)</code> — po nazwie: kolejność nazwanych dowolna;</li><li>najpierw pozycyjne, potem nazwane — odwrotnie to błąd;</li><li>nazwane czytają się jak opis: widać, co znaczy każda liczba.</li></ul><p><strong>⟳ Podobne / różnica:</strong> <a class=\"analiza-xlink\" data-id=\"metoda-definiowanie-funkcji-i-parametry-domyslne-2\">parametr domyślny</a> — wartość używana, gdy argumentu w ogóle nie podasz.</p>",
+  "przyklad": "def opis(imie, wiek, miasto):\n    return f\"{imie}, {wiek} lat, {miasto}\"\n\nprint(opis(\"Ala\", 30, \"Poznań\"))\nprint(opis(\"Ala\", miasto=\"Poznań\", wiek=30))",
+  "wynik": "Ala, 30 lat, Poznań\nAla, 30 lat, Poznań"
+ },
+ {
+  "id": "metoda-py-args-kwargs",
+  "nazwa": "*args  i  **kwargs",
+  "regula": "*args zbiera dowolnie wiele argumentów pozycyjnych w krotkę, a **kwargs — nazwanych w słownik.",
+  "opis": "<ul><li><code>*args</code> — wszystkie „nadmiarowe” argumenty pozycyjne jako krotka;</li><li><code>**kwargs</code> — wszystkie „nadmiarowe” argumenty nazwane jako słownik;</li><li>nazwy <code>args</code> / <code>kwargs</code> to konwencja — liczą się gwiazdki;</li><li>kolejność w definicji: zwykłe → <code>*args</code> → <code>**kwargs</code>.</li></ul><p><strong>⟳ Podobne / różnica:</strong> ta sama gwiazdka przy rozpakowaniu: <a class=\"analiza-xlink\" data-id=\"metoda-krotki-w-praktyce-2\"><code>pierwszy, *reszta = ...</code></a> i <a class=\"analiza-xlink\" data-id=\"metoda-tworzenie-i-laczenie-slownikow-6\"><code>{**słownik}</code></a>.</p>",
+  "przyklad": "def raport(*args, **kwargs):\n    print(args)\n    print(kwargs)\n\nraport(3, 5, 8, miasto=\"Poznań\", rok=2026)",
+  "wynik": "(3, 5, 8)\n{'miasto': 'Poznań', 'rok': 2026}"
+ },
+ {
+  "id": "metoda-py-with-open",
+  "nazwa": "with open(plik, tryb)",
+  "regula": "with open otwiera plik do czytania albo zapisu i sam go zamyka po wyjściu z bloku.",
+  "opis": "<ul><li><code>plik</code> — ścieżka / nazwa pliku;</li><li><code>tryb</code> — <code>\"r\"</code> czytanie (domyślnie), <code>\"w\"</code> zapis od nowa (kasuje zawartość), <code>\"a\"</code> dopisywanie na końcu;</li><li><code>encoding=\"utf-8\"</code> — kodowanie; bez niego polskie znaki bywają zepsute;</li><li><code>with</code> zamyka plik nawet przy błędzie.</li></ul><p><strong>⟳ Podobne / różnica:</strong> plik CSV czytaj modułem <a class=\"analiza-xlink\" data-id=\"metoda-wczytywanie-csv-bez-pandas-1\"><code>csv</code></a> albo <code>pd.read_csv</code>.</p>",
+  "przyklad": "with open(\"notatka.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"pierwsza linia\\n\")\n\nwith open(\"notatka.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+  "wynik": "pierwsza linia"
+ },
+ {
+  "id": "metoda-py-counter",
+  "nazwa": "collections.Counter",
+  "regula": "Counter zlicza, ile razy każda wartość występuje w kolekcji.",
+  "opis": "<ul><li>argument — lista, napis albo inna kolekcja;</li><li>wynik działa jak słownik: wartość → liczba wystąpień;</li><li><code>.most_common(n)</code> — <code>n</code> najczęstszych, od największej liczby;</li><li>brakujący klucz daje 0, nie błąd.</li></ul><p><strong>⟳ Podobne / różnica:</strong> jedną wartość liczy <a class=\"analiza-xlink\" data-id=\"metoda-porzadkowanie-i-wyszukiwanie-w-liscie-3\"><code>count</code></a>; w pandas to samo robi <a class=\"analiza-xlink\" data-id=\"metoda-podstawowe-statystyki-i-opisy-2\"><code>value_counts()</code></a>.</p>",
+  "przyklad": "from collections import Counter\n\nzakupy = [\"jabłko\", \"gruszka\", \"jabłko\", \"śliwka\", \"jabłko\", \"gruszka\"]\nlicznik = Counter(zakupy)\nprint(licznik.most_common(2))",
+  "wynik": "[('jabłko', 3), ('gruszka', 2)]"
+ },
+ {
+  "id": "metoda-py-defaultdict",
+  "nazwa": "collections.defaultdict",
+  "regula": "defaultdict to słownik, który sam tworzy wartość startową dla brakującego klucza.",
+  "opis": "<ul><li>argument — „fabryka” wartości startowej: <code>int</code> → 0, <code>list</code> → [], <code>set</code> → pusty zbiór;</li><li>odwołanie do nowego klucza nie daje błędu, tylko tworzy go z wartością startową;</li><li>przydaje się do grupowania i liczenia w pętli.</li></ul><p><strong>⟳ Podobne / różnica:</strong> zwykły słownik wymaga <a class=\"analiza-xlink\" data-id=\"metoda-slowniki-dictionaries-mapowanie-klucz-wartosc-8\"><code>setdefault</code></a> albo <a class=\"analiza-xlink\" data-id=\"metoda-slowniki-dictionaries-mapowanie-klucz-wartosc-4\"><code>get</code></a>; w pandas grupuje <code>groupby</code>.</p>",
+  "przyklad": "from collections import defaultdict\n\noceny = [(\"Ala\", 5), (\"Bob\", 3), (\"Ala\", 4)]\nwg_ucznia = defaultdict(list)\nfor imie, ocena in oceny:\n    wg_ucznia[imie].append(ocena)\nprint(dict(wg_ucznia))",
+  "wynik": "{'Ala': [5, 4], 'Bob': [3]}"
+ },
+ {
+  "id": "metoda-py-json",
+  "nazwa": "json.loads()  /  json.dumps()",
+  "regula": "json zamienia tekst w formacie JSON na słowniki i listy Pythona (loads) i z powrotem (dumps).",
+  "opis": "<ul><li><code>json.loads(tekst)</code> — tekst JSON → słownik / lista;</li><li><code>json.dumps(obiekt)</code> — słownik / lista → tekst JSON;</li><li><code>ensure_ascii=False</code> — zostawia polskie znaki zamiast kodów <code>\\u0105</code>;</li><li><code>indent=2</code> — ładne wcięcia do czytania;</li><li>tak zwykle przychodzą dane z API.</li></ul><p><strong>⟳ Podobne / różnica:</strong> plik JSON czytaj przez <a class=\"analiza-xlink\" data-id=\"metoda-py-with-open\"><code>with open</code></a> + <code>json.load(f)</code> (bez „s”); tabelę z JSON-a zrobi <code>pd.DataFrame</code>.</p>",
+  "przyklad": "import json\n\ntekst = '{\"miasto\": \"Poznań\", \"temp\": [12, 15]}'\ndane = json.loads(tekst)\nprint(dane[\"temp\"][1])\nprint(json.dumps(dane, ensure_ascii=False))",
+  "wynik": "15\n{\"miasto\": \"Poznań\", \"temp\": [12, 15]}"
+ },
+ {
+  "id": "metoda-py-datetime",
+  "nazwa": "datetime.strptime()  /  strftime()",
+  "regula": "datetime zamienia tekst na datę (strptime), datę na tekst (strftime) i pozwala liczyć różnice dat.",
+  "opis": "<ul><li><code>datetime.strptime(tekst, wzór)</code> — tekst → data według wzoru;</li><li><code>data.strftime(wzór)</code> — data → tekst w wybranym formacie;</li><li>wzór: <code>%Y</code> rok, <code>%m</code> miesiąc, <code>%d</code> dzień, <code>%H:%M</code> godzina;</li><li>odejmowanie dat daje <code>timedelta</code> — <code>.days</code> to liczba dni.</li></ul><p><strong>⟳ Podobne / różnica:</strong> kolumny dat w pandas zamienia <a class=\"analiza-xlink\" data-id=\"metoda-pandas-leksykon-dodatkowe-15\"><code>pd.to_datetime</code></a>; pojęcie: <a class=\"analiza-xlink\" data-id=\"pojecie-datetime\">data i czas</a>.</p>",
+  "przyklad": "from datetime import datetime\n\nstart = datetime.strptime(\"2026-09-01\", \"%Y-%m-%d\")\nkoniec = datetime.strptime(\"2026-09-28\", \"%Y-%m-%d\")\nprint((koniec - start).days)\nprint(koniec.strftime(\"%d.%m.%Y\"))",
+  "wynik": "27\n28.09.2026"
+ }
+]

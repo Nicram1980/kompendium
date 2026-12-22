@@ -1,0 +1,6 @@
+# Windows wymaga CRLF w plikach .bat, Mac i Linux LF w skryptach powłoki
+*.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf
+# ten plik podmienia sam siebie podczas pobierania — bez zmiany końców linii
+POBIERZ-Z-GITHUBA.bat -text

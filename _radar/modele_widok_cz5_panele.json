@@ -1,0 +1,82 @@
+{
+ "negative_slope": {
+  "krotko": "przez ile mnożyć liczby ujemne — zamiast zera zostaje mały ułamek",
+  "gdy_nie": {
+   "nn.LeakyReLU": "0.01 — ujemne × 0.01 (Keras layers.LeakyReLU bez wartości: 0.3).",
+   "layers.LeakyReLU": "0.3 — ujemne × 0.3 (PyTorch nn.LeakyReLU: 0.01)."
+  },
+  "sterowanie_tytul": "🎛 Panel z hasła Leaky ReLU (pokazane na NumPy — tak samo liczy biblioteka)",
+  "sterowanie": {
+   "szablon": "import numpy as np\n\n# 100 przykładów, 3 cechy → warstwa 20 neuronów\nrng = np.random.default_rng(0)\nX = rng.normal(size=(100, 3))\nW = rng.normal(size=(3, 20))\nb = {B}   # przesunięcie (bias) neuronów\nz = X @ W + b\n\nnachylenie = {S}   # 0 = zwykłe ReLU\na = np.where(z > 0, z, nachylenie * z)\npochodna = np.where(z > 0, 1.0, nachylenie)\n\nmartwe = (pochodna.max(axis=0) == 0).sum()\nprint(\"martwych neuronów:\", martwe, \"z 20\")\nprint(\"średnia pochodna:\", round(float(pochodna.mean()), 3))",
+   "dane": "_pelne = int(((z > 0).sum(axis=0) > 0).sum())\n_ciche = int(20 - _pelne) if {S} > 0 else 0\n_martwe = int(martwe)\nif _martwe > 0:\n    _oc = '⚠ <b>Martwe neurony: ' + str(_martwe) + ' z 20.</b> Dla każdego przykładu ich suma wejść jest ujemna, więc ReLU daje 0 i pochodną 0 — błąd do nich nie dociera i już nigdy nie zmienią wag. Tak się dzieje po zbyt dużym kroku uczenia albo przy złym starcie wag.'\nelif _ciche > 0:\n    _oc = '✓ <b>Martwych: 0.</b> Te same ' + str(_ciche) + ' neurony, które przy ReLU były martwe, przy Leaky ReLU dostają ściszony sygnał (pochodna {S}) — uczą się powoli, ale mogą „ożyć”.'\nelse:\n    _oc = '✓ Każdy neuron przepuszcza część przykładów — nikt nie jest martwy. Średnia pochodna ' + format(float(pochodna.mean()), '.3f') + '.'\n_rys = {'slupki': [['pełny sygnał', _pelne, '#4f7a5c'], ['ściszony', _ciche, '#c9a15a'], ['martwe', _martwe, '#a8442f']], 'porownaj': {'martwe': _martwe, 'średnia pochodna': round(float(pochodna.mean()), 3)},\n        'opis': '<p>20 neuronów jednej warstwy: <b>pełny sygnał</b> — choć dla części przykładów suma jest dodatnia (pochodna 1); <b>ściszony</b> — zawsze ujemna, ale Leaky przepuszcza ułamek; <b>martwe</b> — zawsze ujemna i pochodna 0. Przesunięcie b = {B}, nachylenie dla ujemnych = {S}.</p><p>' + _oc + '</p>'}",
+   "rysunek": "slupki",
+   "kontrolki": [
+    {
+     "param": "B",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "0",
+       "0"
+      ],
+      [
+       "-1",
+       "-1"
+      ],
+      [
+       "-2",
+       "-2"
+      ],
+      [
+       "-3",
+       "-3"
+      ]
+     ],
+     "wartosc": "-2",
+     "etykieta": "przesunięcie b"
+    },
+    {
+     "param": "S",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "0 (zwykłe ReLU)",
+       "0"
+      ],
+      [
+       "0.01",
+       "0.01"
+      ],
+      [
+       "0.1",
+       "0.1"
+      ],
+      [
+       "0.3",
+       "0.3"
+      ]
+     ],
+     "wartosc": "0.01",
+     "etykieta": "nachylenie dla ujemnych"
+    }
+   ],
+   "pulapki": [
+    {
+     "etykieta": "ReLU, mocne przesunięcie w dół",
+     "ustaw": {
+      "B": "-3",
+      "S": "0"
+     },
+     "uwaga": "Przy b = −3 i zwykłym ReLU 7 z 20 neuronów jest martwych: dla wszystkich 100 przykładów suma wejść jest ujemna, pochodna 0 — nigdy się nie poprawią. Z nachyleniem 0.01 martwych jest 0."
+    },
+    {
+     "etykieta": "duże nachylenie",
+     "ustaw": {
+      "S": "0.3"
+     },
+     "uwaga": "Nachylenie 0.3 to już prawie brak „zgięcia”: przy nachyleniu 1 funkcja byłaby zwykłą prostą (identity). Typowe wartości to 0.01–0.2; martwych 0, ale sieć mniej „wygina” granicę."
+    }
+   ]
+  }
+ }
+}

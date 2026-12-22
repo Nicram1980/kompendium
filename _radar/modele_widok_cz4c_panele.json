@@ -1,0 +1,109 @@
+{
+ "early_stopping_rounds": {
+  "krotko": "ile drzew bez poprawy na eval_set czekać, zanim model przestanie budować następne",
+  "gdy_nie": {
+   "xgboost.XGBClassifier": "None — buduje wszystkie n_estimators drzew (bez zatrzymania), nawet gdy od dawna tylko przeucza.",
+   "catboost.CatBoostClassifier": "None — buduje wszystkie iterations drzew; z eval_set i use_best_model zostawia jednak drzewa tylko do najlepszego."
+  },
+  "tez_w": [
+   [
+    "catboost.CatBoostClassifier",
+    "tak samo (w konstruktorze albo w fit)"
+   ],
+   [
+    "lightgbm.LGBMClassifier",
+    "INNE: nie ma tego parametru — w fit podajesz callbacks=[lightgbm.early_stopping(50)]"
+   ],
+   [
+    "GradientBoostingClassifier",
+    "INNE: ten sam pomysł nazywa się n_iter_no_change (+ validation_fraction)"
+   ]
+  ],
+  "sterowanie_tytul": "🎛 Panel z hasła eval_set i early_stopping_rounds: zatrzymanie po N drzewach bez poprawy (pokazane na GradientBoostingClassifier)",
+  "sterowanie": {
+   "dane": "_n = stop + 1; _t = float(test[stop]); _t300 = float(test[-1]); _bt = min(range(300), key=test.__getitem__)\n_o = f'Model zatrzymał się po {_n} ' + ('drzewie' if _n == 1 else 'drzewach') + f': log loss na teście {_t:.3f} (po 300 drzewach byłoby {_t300:.3f}; najlepsze na teście było {_bt + 1}. drzewo).'\nif '{Z}' == 'trening': _o += ' <span class=\"zle\">Na treningu strata zawsze spada</span> — zatrzymanie nie działa.'\nelif early_stopping_rounds is None: _o += ' <span class=\"zle\">Bez zatrzymania</span> — model buduje wszystkie drzewa.'\nif _n == 1: _o += ' <span class=\"zle\">Najlepsze już 1. drzewo</span> — krok za duży.'\n_rys = {'opis': _o, 'porownaj': {'drzew': _n, 'log loss test': round(_t, 3)}}",
+   "szablon": "import matplotlib.pyplot as plt\nfrom sklearn.datasets import make_classification\nfrom sklearn.ensemble import GradientBoostingClassifier\nfrom sklearn.metrics import log_loss\nfrom sklearn.model_selection import train_test_split\n\nX, y = make_classification(\n    n_samples=1200, n_features=10, n_informative=4, flip_y=0.15, random_state=0\n)\nX_tr, X_r, y_tr, y_r = train_test_split(X, y, test_size=0.5, random_state=0)\nX_val, X_te, y_val, y_te = train_test_split(X_r, y_r, test_size=0.5, random_state=0)\nmodel = GradientBoostingClassifier(\n    n_estimators=300, learning_rate={LR}, max_depth=3, random_state=0\n)\nmodel.fit(X_tr, y_tr)\n# eval_set: na tym zbiorze sprawdzamy stratę po każdym drzewie\nX_ev, y_ev = (X_val, y_val) if \"{Z}\" == \"walidacja\" else (X_tr, y_tr)\nstraty = [log_loss(y_ev, p) for p in model.staged_predict_proba(X_ev)]\ntest = [log_loss(y_te, p) for p in model.staged_predict_proba(X_te)]\nearly_stopping_rounds = {R}\nnajl, bez = 0, 0\nfor i in range(1, len(straty)):\n    if straty[i] < straty[najl]:\n        najl, bez = i, 0\n    else:\n        bez += 1\n        if early_stopping_rounds and bez >= early_stopping_rounds:\n            break\nstop = najl if early_stopping_rounds else len(straty) - 1\nprint(\"drzew:\", stop + 1, \"| log loss na teście:\", round(test[stop], 3))\nfig, ax = plt.subplots(figsize=(5, 3))\nax.plot(range(1, 301), straty, color=\"#4a7a96\", label=\"eval_set ({Z})\")\nax.plot(range(1, 301), test, color=\"#c9a15a\", label=\"test\")\nax.axvline(stop + 1, color=\"#a8442f\", ls=\"--\")\nax.set_xlabel(\"liczba drzew\")\nax.set_ylabel(\"log loss\")\nax.set_ylim(0, 1.2)\nax.legend()\nplt.show()",
+   "kontrolki": [
+    {
+     "param": "LR",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "0.05",
+       "0.05"
+      ],
+      [
+       "0.1",
+       "0.1"
+      ],
+      [
+       "1.0",
+       "1.0"
+      ]
+     ],
+     "wartosc": "0.1",
+     "etykieta": "learning_rate"
+    },
+    {
+     "param": "Z",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "walidacja",
+       "walidacja"
+      ],
+      [
+       "trening",
+       "trening"
+      ]
+     ],
+     "wartosc": "walidacja",
+     "etykieta": "eval_set"
+    },
+    {
+     "param": "R",
+     "typ": "przelacznik",
+     "opcje": [
+      [
+       "10",
+       "10"
+      ],
+      [
+       "50",
+       "50"
+      ],
+      [
+       "None",
+       "None"
+      ]
+     ],
+     "wartosc": "10",
+     "etykieta": "early_stopping_rounds"
+    }
+   ],
+   "pulapki": [
+    {
+     "etykieta": "eval_set = trening",
+     "ustaw": {
+      "Z": "trening"
+     },
+     "uwaga": "Na treningu strata spada z każdym drzewem, więc zatrzymanie nigdy nie nastąpi: model buduje wszystkie 300 drzew i na teście ma log loss 0.442 zamiast 0.365. Do zatrzymania potrzebne są dane, których model nie widział."
+    },
+    {
+     "etykieta": "bez zatrzymania",
+     "ustaw": {
+      "R": "None"
+     },
+     "uwaga": "Bez early_stopping_rounds model buduje wszystkie 300 drzew: na teście 0.442, a z zatrzymaniem po 42 drzewach — 0.365. Zatrzymanie oszczędza czas i chroni przed przeuczeniem."
+    },
+    {
+     "etykieta": "learning_rate = 1.0",
+     "ustaw": {
+      "LR": "1.0"
+     },
+     "uwaga": "Przy kroku 1.0 najlepszy wynik na walidacji jest już po 1. drzewie — każde kolejne psuje (po 300 drzewach log loss na teście 1.55). To znak, że krok jest za duży: zmniejsz learning_rate (zwykle 0.01–0.1) i pozwól na więcej drzew."
+    }
+   ]
+  }
+ }
+}

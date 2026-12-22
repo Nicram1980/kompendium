@@ -1,0 +1,33 @@
+/* KROK PO KROKU — kremowa wyspa pod wynikiem; fiolet = linia, która wykona się teraz, zieleń = wykonana przed chwilą */
+.krok-btn{font:13px "JetBrains Mono",Consolas,monospace;margin-left:6px;padding:5px 11px;border-radius:6px;border:1px dashed #6b4fa0;background:transparent;color:#6b4fa0;cursor:pointer}
+.krok-btn:hover{background:rgba(107,79,160,.08)}
+.krok-panel{margin:10px 0 4px;padding:12px 14px;background:#fffdf7;border:1px solid #d9cfbb;border-left:3px solid #6b4fa0;border-radius:8px;color:#2a2a26;font-size:14px;outline:none}
+.krok-panel:focus-visible{box-shadow:0 0 0 2px rgba(107,79,160,.35)}
+.krok-ster{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.krok-ster button{font:14px Consolas,monospace;padding:3px 10px;border:1px solid #d9cfbb;background:#fff;border-radius:6px;cursor:pointer;color:#2a2a26}
+.krok-ster button:hover{border-color:#6b4fa0}
+.krok-ster input[type=range]{flex:1 1 180px;accent-color:#6b4fa0}
+.krok-licz{font:12.5px Consolas,monospace;color:#6b6558;min-width:92px;text-align:right}
+.krok-opis{margin:8px 0;font-size:14.5px}
+.krok-opis code,.krok-panel td code{background:#efe7d6;padding:0 5px;border-radius:4px;font-size:13px}
+.krok-siatka{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:start}
+/* kod na pełną szerokość (długie linie widoczne w całości), zmienne i wypisane pod nim, obok siebie */
+.krok-siatka>.krok-kod{grid-column:1/-1}
+@media (max-width:760px){.krok-siatka{grid-template-columns:1fr}}
+.krok-kod{background:#12151d;color:#cdd6c4;border-radius:6px;padding:8px 0;font:13.5px/1.6 "JetBrains Mono",Consolas,monospace;overflow-x:auto}
+.krok-ln{white-space:pre-wrap;word-break:break-word;padding:0 10px 0 3.2em;text-indent:-2.2em}
+.krok-ln.teraz{background:rgba(107,79,160,.6);color:#fff}
+.krok-ln.bylo{background:rgba(79,122,92,.4)}
+.krok-nr{display:inline-block;width:2.2em;text-indent:0;color:#6f7787;user-select:none}
+.krok-ln.teraz .krok-nr{color:#e6dcff}
+.krok-strz{float:right;font-size:12px;margin-left:10px}
+.krok-tyt{font-size:12.5px;color:#6b6558;margin:2px 0 4px}
+table.krok-zm{border-collapse:collapse;width:100%;font:13px "JetBrains Mono",Consolas,monospace;margin-bottom:10px}
+table.krok-zm th,table.krok-zm td{border:1px solid #d9cfbb;padding:3px 8px;text-align:left;vertical-align:top;word-break:break-word}
+table.krok-zm th{background:#efe7d6;font-weight:normal;color:#6b6558}
+table.krok-zm tr.zmiana td{background:rgba(107,79,160,.14);font-weight:700}
+pre.krok-out{margin:0;background:#12151d;color:#e9e2d0;border-radius:6px;padding:8px 10px;font:13px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;min-height:1.6em}
+.krok-pusto{color:#7d8697}
+.krok-info{font-size:12.5px;color:#6b6558;margin-top:8px}
+.krok-blad{color:#a8442f}
+@media (prefers-reduced-motion:reduce){.krok-panel *{transition:none!important}}

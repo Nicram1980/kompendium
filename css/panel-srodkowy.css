@@ -1,0 +1,659 @@
+/* Panel środkowy: komórki treści, edytor kodu, przyciski, wyniki, lista zmiennych. */
+  .cell { background: var(--paper); border-left: 5px solid var(--ink-2); box-shadow: 0 2px 10px rgba(0,0,0,0.35); margin-bottom: 20px; scroll-margin-top: 100px; }
+  .cell.theory { border-left-color: var(--brass); }
+  .cell.exercise { border-left-color: var(--moss); }
+  .cell.checker { border-left-color: var(--rust); }
+  .cell.syntax { border-left-color: var(--blue); }
+  .cell.variable { border-left-color: #b8863f; }
+  .cell.solution { border-left-color: #7a5ea8; }
+  .solution-toggle {
+    width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 600;
+    color: #7a5ea8; padding: 12px 22px; letter-spacing: 0.03em;
+  }
+  .solution-toggle:hover { background: var(--paper-2); }
+  .solution-body { display: none; padding: 0 22px 20px 22px; }
+  .cell.solution.open .solution-body { display: block; }
+  .cell-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); padding: 10px 22px 0 22px; }
+  .cell-body { padding: 6px 22px 22px 22px; }
+  .cell-body h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 24px; margin: 4px 0 10px 0; }
+  .cell-body h3 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px; margin: 0 0 8px 0; }
+  .cell-body p { line-height: 1.65; margin: 0 0 10px 0; }
+  .cell-body code { font-family: 'JetBrains Mono', monospace; background: var(--paper-2); padding: 1px 5px; font-size: 0.92em; border-radius: 2px; }
+  .cell-body ul { padding-left: 20px; line-height: 1.7; }
+  .sciaga-link { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue); text-decoration: none; }
+  .sciaga-link:hover { text-decoration: underline; }
+
+  .code-wrap { background: #12151c; border-radius: 4px; overflow: hidden; min-height: 44px; }
+  .code-wrap .cm-placeholder { color: #8b8578; font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 12px 16px; white-space: pre; }
+  /* 20.12 (paczka D): edytor zapasowy (js/edytor-zapas.js), gdy CodeMirror nie doszedł z CDN — zwykłe pole z kodem */
+  textarea.cm-zapas { display: block; width: 100%; box-sizing: border-box; min-height: 3em; resize: vertical; border: 0; outline: none; background: #272822; color: #f8f8f2; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.5; padding: 10px 14px; white-space: pre; overflow-x: auto; tab-size: 4; }
+  .CodeMirror { font-family: 'JetBrains Mono', monospace !important; font-size: 14px; height: auto; padding: 6px 0; }
+  .cm-s-monokai.CodeMirror { background: #12151c !important; }
+  .cm-s-monokai .CodeMirror-gutters { background: #12151c !important; border: none !important; }
+  .cm-s-monokai .CodeMirror-linenumber { color: #565d6e !important; }
+
+  .cell-toolbar { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
+  .run-btn { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; background: var(--brass); color: var(--ink); border: none; padding: 7px 16px; cursor: pointer; letter-spacing: 0.03em; }
+  .run-btn:hover:not(:disabled) { background: #dcb56e; }
+  .run-btn:disabled { opacity: 0.5; cursor: wait; }
+  /* Bramkowanie sekwencyjne: podpowiedz obok zablokowanego przycisku Uruchom. */
+  .run-locked-hint { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted, #8a7f6b); margin-left: 10px; font-style: italic; }
+
+  .output { font-family: 'JetBrains Mono', monospace; font-size: 13px; white-space: pre-wrap; background: #12151c; color: #f5f1e6; padding: 12px 16px; margin-top: 2px; display: none; overflow-x: auto; }
+  /* TESTOWO: .output z panelem opisu (tabela-z-opisem) NIE moze obcinac zawartosci -
+     inaczej rozwijany panel (position:absolute, wystaje w lewo poza tabele) zostaje
+     obciety na krawedzi tego kontenera. Przewijanie szerokich tabel przejmuje w tym
+     przypadku .tabela-wrap (ma wlasne overflow-x:auto), wiec .output moze byc "visible". */
+  .output:has(.tabela-z-opisem) { overflow: visible; }
+  .output.show { display: block; }
+  .output.has-error { color: #ff9d7f; }
+  /* 21.12 runda 6: wydruk sprzed błędu w zwykłym kolorze, błąd pod nim */
+  .output.has-error .wyj-przed-bledem { color: #f5f1e6; }
+  .output.has-error .wyj-blad { white-space: pre-wrap; margin-top: .6em; padding-top: .5em; border-top: 1px dashed rgba(255, 157, 127, .4); }
+  .output img { max-width: 100%; display: block; margin-top: 8px; background: #fff; }
+  .output table.dataframe { border-collapse: collapse; margin-top: 8px; font-size: 12.5px; background: #fff; color: #1b1f2a; }
+  .output table.dataframe th, .output table.dataframe td { border: 1px solid #ddd5c2; padding: 4px 10px; text-align: right; white-space: nowrap; }
+  .output table.dataframe thead th { background: var(--paper-2); font-weight: 600; }
+  .output table.dataframe tbody tr:nth-child(even) { background: #f7f4ec; }
+
+  /* --- TESTOWO: mala strzalka przyklejona do lewej krawedzi kazdej tabeli,      --- */
+  /* --- rozwijajaca w lewo panel 300px z opisem kodu (comp-code-72, na razie).  --- */
+  .tabela-z-opisem { display: flex; align-items: flex-start; gap: 0; width: 100%; }
+  .tabela-z-opisem .tabela-wrap { flex: 0 0 auto; min-width: 0; overflow-x: auto; }
+  .opis-details { position: sticky; top: 100px; flex-shrink: 0; align-self: flex-start; }
+  .opis-details summary {
+    cursor: pointer; list-style: none; width: 26px; height: 26px; line-height: 26px;
+    text-align: center; font-size: 12px; background: rgba(201,161,90,0.18); color: var(--brass);
+    border: 1px solid rgba(201,161,90,0.45); border-radius: 3px; margin-right: 8px;
+    user-select: none; transition: transform 0.15s ease;
+  }
+  .opis-details summary::-webkit-details-marker { display: none; }
+  .opis-details summary:hover { background: rgba(201,161,90,0.32); }
+  .opis-details[open] summary { transform: rotate(180deg); }
+  .opis-details .opis-tresc {
+    position: absolute; top: 0; right: 34px; z-index: 5;
+    box-sizing: border-box; width: 400px;
+    background: var(--paper); color: var(--ink); border: 1px solid rgba(201,161,90,0.5);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    border-radius: 4px; padding: 12px 14px; font-size: 13.5px; text-align: left;
+  }
+  .opis-details .opis-tresc .opis-kod-sql {
+    margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.5;
+    white-space: pre; overflow-x: auto; color: var(--ink); user-select: text;
+  }
+
+  /* --- Widget "tabela-podgladowa" (automatyczny, zwijalny podglad tabeli) --- */
+  /* .czesc-wrapper = kontener calej Czesci Kompendium (position:relative) - dzieki
+     temu position:sticky ponizej dziala TYLKO w obrebie tej Czesci: kiedy user
+     przewinie do NASTEPNEJ Czesci (juz niezwiazanej z Pandas/SQL), tabela znika
+     razem z koncem tego kontenera, zamiast podazac przez cale Kompendium. */
+  .czesc-wrapper { position: relative; }
+  .cell.tabela-podgladowa {
+    border-left-color: var(--brass); padding: 14px 18px 16px 18px;
+    position: sticky; top: 100px; z-index: 8;
+    margin-left: -160px; margin-right: -160px; max-width: 1060px;
+  }
+  @media (max-width: 1300px) {
+    .cell.tabela-podgladowa { position: static; margin-left: 0; margin-right: 0; max-width: 100%; }
+  }
+  .podglad-naglowek { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .podglad-toggle {
+    background: none; border: 1px solid rgba(27,31,42,0.25); border-radius: 3px;
+    width: 24px; height: 24px; cursor: pointer; font-size: 11px; color: var(--ink); flex-shrink: 0;
+  }
+  .podglad-toggle:hover { background: rgba(201,161,90,0.15); }
+  .podglad-tytul { font-family: 'Fraunces', serif; font-weight: 700; color: var(--ink); flex: 1 1 auto; }
+  .podglad-head-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .podglad-head-input {
+    width: 64px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    padding: 3px 6px; border: 1px solid rgba(27,31,42,0.3); border-radius: 3px;
+  }
+  .podglad-presety {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .podglad-preset {
+    background: none; border: 1px solid rgba(27,31,42,0.25); border-radius: 3px;
+    padding: 2px 8px; cursor: pointer; font-size: 12px; color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .podglad-preset:hover { background: rgba(201,161,90,0.15); }
+  .podglad-narzedzia {
+    display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .podglad-szukaj {
+    flex: 1 1 260px; min-width: 200px; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; padding: 5px 9px; border: 1px solid rgba(27,31,42,0.3); border-radius: 4px;
+  }
+  .podglad-licznik {
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--brass); white-space: nowrap;
+  }
+  /* "Wyjustowana" - tabela musi miescic sie w (poszerzonej) szerokosci swojego bloku */
+  .podglad-tresc { margin-top: 10px; max-width: 100%; overflow-x: auto; }
+  .podglad-tresc table.dataframe {
+    border-collapse: collapse; font-size: 12.5px; background: #fff; color: var(--ink);
+    width: max-content; max-width: 100%;
+  }
+  .podglad-tresc table.dataframe th, .podglad-tresc table.dataframe td {
+    border: 1px solid #ddd5c2; padding: 4px 10px; text-align: right; white-space: nowrap;
+  }
+  .podglad-tresc table.dataframe thead th { background: var(--paper-2); font-weight: 600; }
+  .podglad-tresc table.dataframe tbody tr:nth-child(even) { background: #f7f4ec; }
+
+  .cell.checker-simple { background: transparent; box-shadow: none; border-left: none; padding: 2px 0; margin-bottom: 20px; }
+  .check-btn { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; background: var(--rust); color: #fff; border: none; padding: 7px 16px; cursor: pointer; letter-spacing: 0.03em; }
+  .check-btn:hover:not(:disabled) { background: #c25a3f; }
+  .check-btn:disabled { opacity: 0.5; cursor: wait; }
+  .check-result { font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 10px 16px; margin-top: 2px; display: none; white-space: pre-wrap; }
+  .check-result.show { display: block; }
+  .check-result.ok { background: rgba(79,122,92,0.15); color: var(--moss); border-left: 3px solid var(--moss); }
+  .check-result.fail { background: rgba(168,68,47,0.12); color: var(--rust); border-left: 3px solid var(--rust); }
+
+  .var-name { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; color: #8a5f2a; background: var(--paper-2); padding: 2px 8px; border-radius: 3px; }
+
+  .var-search-wrap { margin-bottom: 14px; }
+  #var-filter {
+    width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 14px;
+    padding: 10px 14px; border: 1px solid rgba(201,161,90,0.4); border-radius: 4px;
+    background: var(--paper); color: var(--text-dark);
+  }
+  .var-accordion { background: var(--paper); box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+  .var-row { border-bottom: 1px solid var(--paper-2); }
+  .var-row:last-child { border-bottom: none; }
+  .var-row-header {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    background: none; border: none; text-align: left; cursor: pointer;
+    padding: 14px 20px; font-family: 'Spectral', serif; font-size: 15px; color: var(--text-dark);
+  }
+  .var-row-header:hover { background: var(--paper-2); }
+  .var-arrow { font-size: 11px; color: #b8863f; transition: transform 0.15s ease; display: inline-block; }
+  .var-row.open .var-arrow { transform: rotate(90deg); }
+  .var-name-inline { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #8a5f2a; }
+  .var-category { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .var-row-body { display: none; padding: 0 20px 20px 20px; }
+  .var-row.open .var-row-body { display: block; }
+
+/* ── Taksonomia treści: koncept (pojęcie nadrzędne) + metoda (element rozwijany) ── */
+.cell.koncept {
+  margin: 28px 0 6px 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+.koncept-naglowek {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  color: var(--paper, #f0e9db);
+  border-bottom: 2px solid rgba(200,170,110,0.35);
+  padding-bottom: 6px;
+}
+.koncept-intro {
+  margin-top: 8px;
+  color: var(--tekst, #d8cfbf);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Nagłówek sekcji WEWNĄTRZ przekroju (dwa poziomy: przekrój -> sekcja -> metody).
+   Mniejszy i lżejszy niż nagłówek Części/koncept, ale wyraźnie oddziela grupy. */
+.przekroj-sekcja-naglowek {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--akcent, #c8aa6e);
+  margin: 22px 0 8px 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(200,170,110,0.22);
+}
+
+.cell.metoda {
+  margin: 6px 0;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(200,170,110,0.18);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.metoda-naglowek {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;            /* 3g-T: długa nazwa → sens przechodzi POD nią na całą szerokość */
+  row-gap: 4px;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.metoda-naglowek:hover { background: rgba(255,255,255,0.04); }
+.metoda-arrow {
+  font-size: 10px;
+  color: rgba(200,170,110,0.8);
+  transition: transform 0.15s ease;
+  flex: 0 0 auto;
+}
+.metoda-naglowek.open .metoda-arrow { transform: rotate(90deg); }
+.metoda-nazwa {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #e8c37a;
+  font-size: 14px;
+  flex: 0 1 auto;
+  max-width: calc(100% - 24px);
+  overflow-wrap: anywhere;
+}
+.metoda-regula {
+  color: var(--tekst-drugorzedny, #a99);
+  font-size: 13px;
+  flex: 1 1 55%;
+  min-width: 55%;             /* nazwa dłuższa niż ~40% szerokości → sens schodzi pod nią */
+}
+.metoda-przyklad {
+  display: none;
+  padding: 0 14px 12px 14px;
+}
+.metoda-przyklad.open { display: block; }
+.metoda-wynik {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--tekst-drugorzedny, #a99);
+}
+.metoda-wynik-pre {
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #efe7d6;
+  color: #2f5a36;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-x: auto;
+}
+.metoda-wynik code {
+  color: #b6d99a;
+  background: rgba(0,0,0,0.25);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Opcjonalny blok opisu w rozwinięciu metody (Słownik konwencji DA/ML i inne pełniejsze wpisy). */
+.metoda-opis { color: var(--tekst, #d8cfbf); font-size: 13px; line-height: 1.6; margin: 2px 0 10px; }
+.metoda-opis code { color:#e8c37a; background:rgba(0,0,0,.28); padding:1px 5px; border-radius:3px; font-family:'JetBrains Mono',monospace; font-size:12px; }
+.metoda-opis strong { color:#e8c37a; font-weight:700; }
+
+/* Diagramy inline SVG w treści. */
+.diagram-svg { margin: 16px 0; text-align: center; background: var(--ink); border: 1px solid rgba(201,161,90,0.22); border-radius: 8px; padding: 16px; }
+.diagram-svg svg { max-width: 100%; height: auto; }
+/* Tabele porównawcze w prozie. */
+.tab-porownawcza { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+.tab-porownawcza th, .tab-porownawcza td { border: 1px solid rgba(200,170,110,.2); padding: 7px 10px; text-align: left; vertical-align: top; }
+.tab-porownawcza th { color: #e8c37a; background: rgba(232,195,122,.06); font-weight: 700; }
+.tab-porownawcza td code { color:#e8c37a; background:rgba(0,0,0,.28); padding:1px 5px; border-radius:3px; font-family:'JetBrains Mono',monospace; font-size:12px; }
+/* Rozwijane rozwiązanie zadania (natywny <details>, offline-safe). */
+.rozwiazanie { margin-top: 12px; border-top: 1px solid rgba(200,170,110,.2); padding-top: 8px; }
+.rozwiazanie > summary { cursor: pointer; color: #c9a15a; font-family: 'JetBrains Mono', monospace; font-size: 13px; list-style: none; user-select: none; }
+.rozwiazanie > summary::-webkit-details-marker { display: none; }
+.rozwiazanie > summary::before { content: "▶ "; font-size: 10px; }
+.rozwiazanie[open] > summary::before { content: "▼ "; }
+.rozwiazanie[open] > summary { margin-bottom: 8px; }
+
+/* Odnośnik przekrojowy z Podstaw do głębszego ujęcia w Częściach. */
+.cross-link { font-size: 12.5px; color: #a99c8c; margin: 12px 0 0; }
+.cross-link a { color: #c9a15a; }
+
+/* Statyczny blok kodu w prozie (setupy/komendy/szablony — nieuruchamialne). */
+pre.kod-statyczny { background:#12151d; border:1px solid rgba(200,170,110,.15); border-radius:6px; padding:10px 12px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; color:#cdd6c4; line-height:1.55; overflow-x:auto; margin:10px 0; white-space:pre; }
+
+/* Git: karty per-komenda (co robi / kiedy) — reference statyczny. */
+.cmd-card { border:1px solid rgba(0,0,0,.12); border-left:3px solid var(--brass); border-radius:6px; background:var(--paper-2); padding:10px 14px; margin:12px 0; }
+.cmd-card .cmd-line { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:13px; color:#2f2a20; font-weight:700; margin-bottom:6px; }
+.cmd-card .cmd-line code { background:none; color:#2f2a20; font-weight:700; }
+.cmd-card .cmd-co, .cmd-card .cmd-kiedy { margin:3px 0; font-size:13px; line-height:1.5; color:var(--text-dark); }
+.cmd-card .cmd-kiedy { color:var(--text-muted); }
+.cmd-card pre.kod-statyczny { margin:8px 0 2px; }
+/* Windows badge nad blokiem komend. */
+.git-os-badge { display:inline-block; font-size:12px; color:#34506b; font-weight:600; background:rgba(74,122,150,.14); border:1px solid rgba(74,122,150,.5); border-radius:4px; padding:4px 10px; margin:2px 0 10px; }
+/* Etykieta ostrzegawcza w prozie (Uwaga/Pułapka/Heredoc...). */
+.git-note { font-weight:700; color:#9a6b1a; }
+
+/* Git: stonowane komendy w tabelach (mniej pomaranczu). */
+.tab-git td code, .tab-git td:first-child { color:#2f2a20; font-weight:600; }
+.tab-git td code { background:var(--paper-2); }
+
+/* Piętro „Jak czytać wynik” i „Pod spodem” (statystyka, 30.09) */
+.metoda-czytanie { margin: 14px 0 6px; background: #f3ecdc; border-left: 4px solid #4a7a96; border-radius: 6px; padding: 10px 14px; color: #2a2a26; }
+.metoda-czytanie .mc-tytul { font-weight: 700; color: #33586e; cursor: pointer; padding: 2px 0; }
+.metoda-czytanie[open] .mc-tytul { margin-bottom: 6px; }
+.metoda-czytanie .mc-co, .metoda-czytanie .mc-uwaga { font-size: 13.5px; line-height: 1.55; margin: 4px 0; }
+.metoda-czytanie .mc-uwaga { color: #6b6558; font-style: italic; }
+.mc-wrap { overflow-x: auto; }
+.mc-tab { border-collapse: collapse; width: 100%; font-size: 13px; background: #fbf8f1; }
+.mc-tab th { text-align: left; background: #e6ddc9; color: #4b3f25; font-weight: 600; padding: 5px 8px; }
+.mc-tab td { color: #2a2a26; border-top: 1px solid #e2d6bd; padding: 5px 8px; vertical-align: top; line-height: 1.45; }
+.mc-tab td:first-child { font-family: 'JetBrains Mono', monospace; color: #33586e; overflow-wrap: break-word; }
+/* „Jak czytać wynik” (4 kol.) i „Co znaczy wynik” w przepisie (3 kol.): stałe proporcje zamiast
+   długiej 1. kolumny bez zawijania — przy ~620–700 px bez poziomego scrolla; węziej → .mc-wrap przewija. */
+.mc-strefy, .mc-strefy3 { table-layout: fixed; min-width: 540px; }
+.mc-strefy th:nth-child(1) { width: 26%; } .mc-strefy th:nth-child(2) { width: 26%; }
+.mc-strefy th:nth-child(3), .mc-strefy th:nth-child(4) { width: 24%; }
+.mc-strefy3 { min-width: 420px; }
+.mc-strefy3 th:nth-child(1) { width: 30%; } .mc-strefy3 th:nth-child(2), .mc-strefy3 th:nth-child(3) { width: 35%; }
+.mc-strefy td, .mc-strefy3 td { overflow-wrap: break-word; hyphens: auto; }
+.mc-strefy td:first-child, .mc-strefy3 td:first-child { font-size: 12.5px; }
+.metoda-pod { margin: 12px 0 6px; border: 1px solid #e2d6bd; border-radius: 6px; padding: 6px 12px; background: #fbf8f1; color: #2a2a26; }
+.metoda-pod summary { cursor: pointer; font-weight: 700; color: #7a5c24; padding: 4px 0; }
+.mp-tab { border-collapse: collapse; width: 100%; font-size: 13px; margin: 6px 0 10px; }
+.mp-tab td { border-bottom: 1px solid #e2d6bd; padding: 6px 8px; vertical-align: top; line-height: 1.45; }
+.mp-tab td.mp-nr { width: 22px; color: #a8823f; font-weight: 700; }
+.mp-tab code { font-size: 12px; background: #efe7d6; padding: 1px 4px; border-radius: 3px; white-space: pre-wrap; }
+
+.metoda-wynik.mw-zwiniety > code, .metoda-wynik.mw-zwiniety > pre { display: none; }
+.metoda-wynik.mw-zwiniety .metoda-wynik-label, .metoda-wynik.mw-rozwiniety .metoda-wynik-label { cursor: pointer; text-decoration: underline dotted; }
+.metoda-wynik.mw-zwiniety .metoda-wynik-label::after { content: ' (zapisany — pokaż)'; font-size: 11px; color: #8a8270; }
+
+/* tabela w intro konceptu (np. „Który wykres”) — tło jasne, więc tekst ciemny */
+.koncept-intro .mc-tab td, .koncept-intro .mc-tab th { color: #2a2a26; }
+.koncept-intro .mc-tab td:first-child { color: #33586e; }
+
+/* Słownik: widoki Tematy / A–Z + filtr (1.10) */
+.slownik-pasek { position: sticky; top: 0; z-index: 5; background: var(--ink, #1b1f2a); padding: 10px 0 8px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; border-bottom: 1px solid rgba(200,170,110,0.3); }
+.slownik-widoki button { font: inherit; font-size: 13px; background: transparent; color: #d8cfbf; border: 1px solid #6b5a33; padding: 4px 12px; cursor: pointer; }
+.slownik-widoki button:first-child { border-radius: 5px 0 0 5px; } .slownik-widoki button:last-child { border-radius: 0 5px 5px 0; }
+.slownik-widoki button[aria-pressed="true"] { background: #c9a15a; color: #1b1f2a; font-weight: 600; }
+.slownik-filtr { flex: 1; min-width: 180px; max-width: 340px; background: #262b38; color: #f0e9db; border: 1px solid #6b5a33; border-radius: 5px; padding: 5px 10px; font: inherit; font-size: 13px; }
+.slownik-licznik { color: #a99; font-size: 12px; }
+.slownik-litery { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 2px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+.slownik-litery a, .slownik-litery span { display: inline-block; min-width: 22px; text-align: center; padding: 2px 3px; border-radius: 3px; }
+.slownik-litery a { color: #c9a15a; text-decoration: none; } .slownik-litery a:hover { background: #3a3324; }
+.slownik-litery span { color: #555; }
+.slownik-litera { font-family: 'Fraunces', serif; font-size: 22px; color: #c9a15a; margin: 18px 0 6px; border-bottom: 1px solid rgba(200,170,110,0.35); scroll-margin-top: 150px; }
+
+.koncept-cj { margin: 10px 0 4px; background: #f3ecdc; border-left: 4px solid #c9a15a; border-radius: 6px; padding: 8px 12px; color: #2a2a26; }
+.koncept-cj > summary { cursor: pointer; font-weight: 700; color: #7a5c24; }
+
+/* ⇄ warstwy przy haśle Słownika (dawne Porównania) */
+.koncept-warstwy { margin: 10px 0 4px; background: #fbf8f1; border: 1px solid #e2d6bd; border-radius: 6px; padding: 8px 12px; color: #2a2a26; }
+.koncept-warstwy > summary { cursor: pointer; font-weight: 700; color: #4a7a96; }
+.kw-grupa { margin-top: 10px; }
+.kw-tytul { font-weight: 700; color: #7a5c24; margin-bottom: 2px; }
+.kw-intro { font-size: 13.5px; line-height: 1.5; color: #4b4538; }
+.koncept-warstwy .kw-intro { color: #4b4538; margin: 0 0 6px; max-width: none; }   /* 21.12 runda 5: .kw-intro z wyszukiwarka.css (jasny, na ciemne tło) wygrywał — tekst był ledwo widoczny */
+.kw-zakladki { display: flex; flex-wrap: wrap; gap: 0; margin: 6px 0; }
+.kw-tab { font: inherit; font-size: 12.5px; background: #fff; border: 1px solid #d4c29a; padding: 4px 10px; cursor: pointer; color: #6b5a33; }
+.kw-tab:first-child { border-radius: 5px 0 0 5px; } .kw-tab:last-child { border-radius: 0 5px 5px 0; }
+.kw-tab[aria-pressed="true"] { background: #c9a15a; color: #1b1f2a; font-weight: 600; }
+.kw-nazwa { font-weight: 600; font-size: 13.5px; } .kw-regula { font-size: 13px; color: #6b6558; margin: 2px 0 6px; }
+.kw-kod { background: #1b1f2a; color: #cdd6c4; border-radius: 6px; padding: 8px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; overflow-x: auto; margin: 4px 0; }
+.kw-opis { font-size: 13px; line-height: 1.5; }
+
+/* Drzewka decyzyjne (Triki) */
+.dz-box { margin-top: 8px; background: #fbf8f1; border: 1px solid #e2d6bd; border-radius: 6px; padding: 10px 12px; color: #2a2a26; }
+.dz-pytanie { font-weight: 700; color: #7a5c24; margin-bottom: 8px; }
+.dz-odp { display: flex; flex-direction: column; gap: 6px; }
+.dz-btn { text-align: left; font: inherit; font-size: 13.5px; background: #fff; border: 1px solid #d4c29a; border-radius: 5px; padding: 6px 10px; cursor: pointer; color: #2a2a26; }
+.dz-btn:hover { background: #efe3c8; }
+.dz-sciezka { font-size: 12px; color: #6b6558; margin-bottom: 6px; }
+.dz-wynik { font-size: 14px; line-height: 1.7; }
+.dz-reset { margin-top: 8px; font: inherit; font-size: 12px; background: transparent; border: 1px dashed #a8823f; border-radius: 4px; padding: 2px 8px; cursor: pointer; color: #5a4a2a; }
+
+.slownik-wroc { position: fixed; right: 330px; bottom: 24px; z-index: 50; background: #c9a15a; color: #1b1f2a; border: none; border-radius: 20px; padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+
+.sp-meta { font-size: 12px; color: #a99 !important; font-family: 'JetBrains Mono', monospace; margin-bottom: 2px; }
+.sp-suwak { color: #c9a15a; } .sp-brak { color: #777; font-size: 12.5px; }
+.sp-tez { font-size: 12.5px; color: #6b6558; margin-top: -4px; }   /* 09.11: „Należy też do” w Słowniku parametrów */
+
+/* Zobacz też (hasła Słownika) */
+.zobacz-tez { margin: 8px 0 4px; background: #fbf8f1; border: 1px solid #e2d6bd; border-radius: 6px; padding: 6px 12px; color: #2a2a26; }
+.zobacz-tez > summary { cursor: pointer; font-weight: 700; color: #4f7a5c; font-size: 13.5px; }
+.zt-lista ul { margin: 6px 0; padding-left: 4px; list-style: none; } .zt-lista li { margin: 3px 0; font-size: 13.5px; }
+.zt-rodzaj { display: inline-block; min-width: 64px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border-radius: 3px; padding: 1px 5px; color: #fff; background: #4a7a96; text-align: center; }
+.zt-trik { background: #a8442f; } .zt-drzewko { background: #4f7a5c; }
+.zt-proc { color: #8a8270; font-size: 11.5px; } .zt-zrodlo { font-size: 11.5px; color: #8a8270; font-style: italic; }
+
+.kod-zwijany > summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #c9a15a; padding: 6px 0; }
+
+/* 🧒 Na 5 liczbach */
+.metoda-na5 { margin: 12px 0 6px; background: #eef4ec; border-left: 4px solid #4f7a5c; border-radius: 6px; padding: 8px 14px; color: #2a2a26; }
+.metoda-na5 > summary { cursor: pointer; font-weight: 700; color: #3c6a48; }
+.na5-dane { background: #1b1f2a; color: #cdd6c4; border-radius: 6px; padding: 6px 10px; font-size: 12.5px; margin: 8px 0; white-space: pre-wrap; }
+.na5-tab td { vertical-align: top; } .na5-tab td:first-child { white-space: nowrap; } .na5-tab code { font-size: 12px; white-space: pre-wrap; background: transparent; }
+.na5-tab pre { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #2f5a36; white-space: pre-wrap; }
+.na5-wniosek { font-weight: 600; margin: 8px 0 2px; }
+
+/* Przepisy (koniec drzewka) */
+.przepis { margin-top: 12px; border-top: 2px solid #c9a15a; padding-top: 10px; }
+.pz-tytul { font-weight: 700; font-size: 15px; color: #7a5c24; }
+.pz-znak { font-size: 11px; font-weight: 600; background: #efe3c8; border-radius: 3px; padding: 1px 6px; color: #6b5a33; margin-left: 6px; }
+.pz-ludzku { background: #eef4ec; border-left: 4px solid #4f7a5c; padding: 8px 12px; border-radius: 4px; margin: 8px 0; line-height: 1.55; }
+.pz-sek { font-weight: 700; color: #33586e; margin: 10px 0 4px; font-size: 13.5px; }
+.pz-kroki { margin: 0; padding-left: 22px; } .pz-kroki li { margin: 6px 0; font-size: 13.5px; }
+.pz-kroki pre { background: #1b1f2a; color: #cdd6c4; border-radius: 5px; padding: 5px 10px; margin: 4px 0 2px; font-size: 12px; white-space: pre-wrap; }
+.pz-link { font-size: 12px; }
+.pz-wniosek { background: #fff; border: 1px dashed #a8823f; border-radius: 5px; padding: 8px 12px; font-size: 13.5px; line-height: 1.55; }
+
+/* Słownik pojęć / parametrów: hasła zwijane (nazwa + 1 zdanie, reszta po kliknięciu) */
+.haslo-zwin > .koncept-naglowek { cursor: pointer; position: relative; padding-left: 22px; }
+.haslo-zwin > .koncept-naglowek::before { content: '▾'; position: absolute; left: 0; top: 50%; transform: translateY(-50%); font-size: .8em; color: #c9a15a; transition: transform .15s; }
+.haslo-zwin.zwiniete > .koncept-naglowek::before { transform: translateY(-50%) rotate(-90deg); }
+.haslo-zwin.zwiniete > :not(.koncept-naglowek):not(.haslo-lead) { display: none !important; }
+.haslo-zwin:not(.zwiniete) > .haslo-lead { display: none; }
+.haslo-lead { color: #d8cfbf; font-size: 15px; line-height: 1.5; margin: 4px 0 2px 22px; cursor: pointer; }
+.haslo-zwin.zwiniete { padding-bottom: 6px; margin-bottom: 6px; }
+.haslo-dodatek-ukryty { display: none !important; }
+/* v92: nowy standard — linijka „Dalej:” z samymi odnośnikami */
+.metoda-dalej { margin: 12px 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
+.metoda-dalej .md-t { font-family: 'Spectral', serif; font-weight: 600; color: #e8c37a; font-size: 13.5px; margin-right: 8px; }
+
+/* 3R (29.10): dalsze zdania sensu pod nagłówkiem hasła */
+.metoda-sens { color: var(--tekst, #d8cfbf); font-size: 14px; line-height: 1.6; margin: 4px 0 10px; padding: 6px 10px; border-left: 3px solid #c9a15a; background: rgba(201,161,90,.08); border-radius: 0 4px 4px 0; }
+.metoda-sens code { color:#e8c37a; background:rgba(0,0,0,.28); padding:1px 5px; border-radius:3px; font-family:'JetBrains Mono',monospace; font-size:12px; }
+
+/* ▶ Uruchom u mnie — Keras / PyTorch liczone przez Pythona na komputerze (js/uruchom-u-mnie.js). */
+pre.kod-statyczny.uruchamialny { margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0; }
+/* ciemne bloki Pythona (Keras / PyTorch …) w tym samym edytorze co zwykłe bloki — tylko do odczytu, długie linie zawinięte */
+.code-wrap.kod-statyczny-cm { margin:10px 0; border-radius:6px; }
+.code-wrap.kod-statyczny-cm .CodeMirror-cursors { display:none; }
+.code-wrap.kod-statyczny-cm:has(+ pre + .uum-pasek) { margin-bottom:0; border-radius:6px 6px 0 0; }
+.uum-pasek { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#1a1e28; border-top:1px solid rgba(200,170,110,.15); padding:6px 10px; margin:0; }
+.uum-pasek:not(:has(+ .uum-wynik.show)) { border-radius:0 0 6px 6px; margin-bottom:10px; }
+.uum-pasek button { font:600 12px system-ui,sans-serif; border-radius:4px; padding:4px 12px; cursor:pointer; border:1px solid #6f8f4e; background:#3d5a2a; color:#eef4e6; }
+.uum-pasek button:disabled { opacity:.55; cursor:wait; }
+.uum-pasek .uum-stop { border-color:#8a4a3a; background:#5a2a20; }
+.uum-info { font:12px system-ui,sans-serif; color:#a9b0a0; }
+.uum-licznik { margin-left:auto; }
+.output.uum-wynik { margin:0 0 12px; border-radius:0 0 6px 6px; max-height:520px; overflow:auto; }
+.output.uum-wynik .uum-err { color:#ff9d7f; }
+.output.uum-wynik i { color:#9a9484; }
+/* 3K czat 3: brak START / brak bibliotek → „Zainstaluj”, Colab, notatnik .ipynb */
+.uum-btn { display:inline-block; font:600 12px system-ui,sans-serif; border-radius:4px; padding:4px 12px; cursor:pointer; border:1px solid #6f8f4e; background:#3d5a2a; color:#eef4e6; text-decoration:none; line-height:1.4; }
+.uum-btn:hover { filter:brightness(1.15); }
+a.uum-colab, button.uum-colab-kopiuj { border-color:#b08a3e; background:#5a4620; color:#f6ecd6; }
+.uum-btn-cichy, .uum-pasek .uum-btn-cichy { background:transparent; border-color:#5a6070; color:#c9cfbf; }
+.uum-pasek-inne .uum-info { flex-basis:100%; }
+.uum-inst-stan { flex-basis:100%; font:12.5px/1.5 system-ui,sans-serif; color:#d8cfbf; background:#12151d; border-radius:4px; padding:6px 8px; white-space:normal; }
+.uum-inst-stan code { background:#262b38; padding:0 4px; border-radius:3px; }
+.uum-inst-linia { font:11.5px/1.4 'JetBrains Mono',monospace; color:#9a9484; white-space:pre-wrap; margin-top:3px; }
+.uum-zad-info .uum-btn { margin:4px 4px 0 0; }
+/* Porządki przed pokazem (13.11): nagłówek nad blokiem „▶ Uruchom u mnie” — co pokazuje i co mówi wynik */
+p.blok-opis { margin:16px 0 6px; padding:6px 10px; border-left:3px solid #c9a15a; background:rgba(201,161,90,.12); border-radius:0 4px 4px 0; color:inherit; font-size:0.95em; line-height:1.45; }
+p.blok-opis b { color:inherit; }
+
+/* 3W (13.11.2026): nowy widok modeli ML — poziom 1, tabela wszystkich parametrów i atrybutów w haśle modelu */
+.mw { margin: 12px 0 10px; padding: 10px 12px; background: #fbf7ee; border: 1px solid #e2d6bb; border-left: 4px solid #4f7a5c; border-radius: 6px; color: #2a2a26; }
+.mw-tyt { font-weight: 700; color: #1b1f2a; margin-bottom: 6px; }
+.mw-wer { font-weight: 400; font-size: 11.5px; color: #6b6558; margin-left: 6px; }
+.mw-cz { font-weight: 700; font-size: 13px; color: #4f7a5c; margin: 10px 0 4px; }
+.mw-tab { border-collapse: collapse; width: 100%; font-size: 13px; }
+.mw-tab th { text-align: left; font-size: 11.5px; color: #6b6558; font-weight: 600; border-bottom: 1px solid #d8ccb0; padding: 3px 8px 3px 0; }
+.mw-tab td { padding: 4px 8px 4px 0; border-bottom: 1px dotted #e2d6bb; vertical-align: top; }
+.mw-tab td.mw-n { white-space: nowrap; }
+.mw-tab td.mw-d { white-space: nowrap; }
+.mw-tab code { background: #efe7d6; color: #1b1f2a; padding: 0 4px; border-radius: 3px; font-size: 12.5px; }
+/* P5 (13.12): długi kod w komórce (np. BaseOptions(model_asset_path=…)) przy 1000 px wypychał tabelę poza hasło — łam w razie potrzeby */
+.mw-tab td, .mc-tab td { overflow-wrap: anywhere; }
+.mw-tab .mw-link { margin: 0; padding: 0 6px; font-size: 12.5px; }
+.mw-tab .mw-link code { background: none; padding: 0; }
+.mw-gw { color: #a8442f; margin-right: 3px; }
+.mw-s { font-size: 12px; }
+.mw-r td { color: #8a8475; }
+.mw-r code { color: #6b6558; }
+.mw-wiecej { margin: 4px 0 2px; }
+.mw-wiecej > summary { cursor: pointer; font-size: 12.5px; color: #7a5c24; font-weight: 600; padding: 2px 0; }
+.mw-legenda { font-size: 12px; color: #6b6558; margin: 8px 0 0; }
+.sp-gdy-nie, .sp-tez-w { margin: 6px 0; }
+.sp-gdy-nie ul, .sp-tez-w ul { margin: 3px 0 0 18px; padding: 0; }
+.sp-gdy-nie li, .sp-tez-w li { margin: 2px 0; }
+/* 14.11: ostrzeżenie „przełącznik niżej jest z innego modelu” + opis liczb w „Gdzie go widać w kodzie” */
+.sp-inne { margin: 8px 0; padding: 6px 10px; border-left: 3px solid #a8442f; background: rgba(168, 68, 47, 0.07); }
+.sp-inne p { margin: 0; }
+.sp-inne ul, .sp-kod-opis { margin: 3px 0 0 18px; padding: 0; }
+.sp-inne li, .sp-kod-opis li { margin: 2px 0; }
+/* 14.11 (zgłoszenie Marcina): „sens” na KREMOWYM tle (wyniki wyszukiwarki w Pracowni, nakładka, panel łańcucha) był jasnym beżem
+   — nieczytelny. W Leksykonie hasło stoi na ciemnym tle, tam jasny kolor zostaje. */
+.ws-body .metoda-sens, .nk-panel .metoda-sens, #lc-panel .metoda-sens, .panel .metoda-sens { color: #2a2a26; background: rgba(201,161,90,.12); }
+.ws-body .metoda-sens code, .nk-panel .metoda-sens code, #lc-panel .metoda-sens code, .panel .metoda-sens code { color: #1b1f2a; background: #efe7d6; }
+
+/* 3W2 czat 7c (próbka 14.11): Słownik parametrów — zwijana tabela wartości (wariant A), komentarz nad linijką „Jak użyć”, wynik jako tabela pandas */
+details.sp-tab-zwin { margin: 10px 0; }
+details.sp-tab-zwin > summary { cursor: pointer; color: var(--brass, #c9a15a); padding: 4px 0; }
+details.sp-tab-zwin > summary .sp-tab-pokaz { text-decoration: underline dotted; }
+details.sp-tab-zwin[open] > summary .sp-tab-pokaz { font-size: 0; }
+details.sp-tab-zwin[open] > summary .sp-tab-pokaz::after { content: 'ukryj'; font-size: 14px; }
+html[lang="en"] details.sp-tab-zwin[open] > summary .sp-tab-pokaz::after { content: 'hide'; }  /* EN runda 8 */
+details.sp-tab-zwin > .sp-tab-tyt { margin-top: 4px; }
+.sp-uzycie-kom { font-family: 'JetBrains Mono', monospace; font-size: 0.92em; color: #8a8270; }
+.sp-df { overflow-x: auto; margin-top: 4px; }
+.sp-df table.dataframe { border-collapse: collapse; font-size: 12.5px; background: #fff; color: #1b1f2a; }
+.sp-df table.dataframe th, .sp-df table.dataframe td { border: 1px solid #ddd5c2; padding: 4px 10px; text-align: right; white-space: nowrap; }
+.sp-df table.dataframe thead th { background: var(--paper-2, #efe7d6); font-weight: 600; }
+.sp-df table.dataframe tbody th { background: var(--paper-2, #efe7d6); font-weight: 600; }
+.sp-df table.dataframe tbody tr:nth-child(even) td { background: #f7f4ec; }
+
+/* 3W2 czat 9 (14.11): podpis nad wspólnym panelem kilku modeli */
+.cj-wspolny { font-size: .85em; color: var(--brass); margin: 10px 0 4px; }
+/* Krok „Grupowanie długich tabel parametrów” (16.11.2026): podgrupy tematyczne w tabeli modelu + szukaj parametru */
+.mw-tematy { margin: 2px 0 4px 10px; border-left: 2px solid #e2d6bb; padding-left: 8px; }
+.mw-temat { margin: 2px 0; }
+.mw-temat > summary { cursor: pointer; font-size: 12.5px; color: #4f7a5c; font-weight: 600; padding: 2px 0; }
+.mw-temat.mw-alias > summary { color: #8a8270; font-style: italic; }
+.mw-temat > .mw-tab { margin-bottom: 4px; }
+.mw-tab td.mw-n.mw-wiele { white-space: normal; max-width: 340px; }
+.mw-tab td.mw-n.mw-wiele code { display: inline-block; margin: 0 3px 3px 0; }
+.mw-szukaj { display: block; width: 100%; max-width: 380px; box-sizing: border-box; margin: 2px 0 6px; padding: 4px 8px; font-size: 13px;
+  border: 1px solid #d8ccb0; border-radius: 4px; background: #fffdf7; color: #1b1f2a; }
+.mw-szukaj-info { display: block; font-size: 12px; color: #7a5c24; margin: -2px 0 6px; }
+
+/* Krótki przykład na górze haseł ML (19.11.2026): zapisany wynik pod krótkim blokiem, „co to znaczy”, pełny program zwinięty */
+.blok-wynik { margin:6px 0 4px; font-size:13px; color:#a9b0a0; }
+.blok-wynik-pre { margin:4px 0 0; padding:6px 10px; border-radius:4px; background:#efe7d6; color:#2f5a36; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.45; white-space:pre; overflow-x:auto; }
+p.blok-znaczy { margin:4px 0 10px; font-size:0.95em; line-height:1.45; }
+details.pelny-przyklad { margin:6px 0 14px; border:1px dashed rgba(201,161,90,.55); border-radius:6px; padding:4px 10px; }
+details.pelny-przyklad > summary { cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#c9a15a; padding:4px 0; list-style:none; }
+details.pelny-przyklad > summary::-webkit-details-marker { display:none; }
+details.pelny-przyklad > summary::before { content:'▶ '; }
+details.pelny-przyklad[open] > summary::before { content:'▼ '; }
+details.pelny-przyklad[open] > summary { margin-bottom:4px; }
+details.pelny-przyklad p.blok-opis:first-of-type { margin-top:6px; }
+
+/* 19.11 poprawka C: kod do ręcznego skopiowania, gdy schowek zablokowany */
+.uum-recznie { display:block; width:100%; margin-top:6px; box-sizing:border-box; font:12px/1.4 Consolas,monospace; background:#0d1017; color:#e6e1d3; border:1px solid #5a6070; border-radius:4px; padding:6px; resize:vertical; }
+
+/* 19.11 Przynależność: nagłówek podgrupy haseł (np. „Drzewo decyzyjne”) — między kremowymi komórkami, na ciemnym tle */
+.podgrupa-naglowek { margin: 22px 0 6px; padding: 0 0 4px 2px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
+  color: var(--brass); letter-spacing: .03em; border-bottom: 1px solid rgba(201,161,90,.35); }
+
+/* 20.11 „⤢ Otwórz szeroko” — przycisk w prawym górnym rogu hasła (widać po rozwinięciu; zwinięte — po najechaniu) */
+.cell.metoda.ma-szeroko { position: relative; }
+.metoda-szeroko { position: absolute; top: 7px; right: 10px; display: none; font: 12.5px 'JetBrains Mono', monospace;
+  background: rgba(201,161,90,.12); color: #e8c37a; border: 1px solid rgba(201,161,90,.55); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.metoda-szeroko:hover { background: #c9a15a; color: #1b1f2a; }
+/* bez „>” — odporne na zepsuty HTML w treści (20.11: niezamknięty <code> wkładał kolejne hasła do środka); widoczność po rozwinięciu = klasa z JS */
+.cell.metoda.ma-szeroko:hover .metoda-szeroko, .metoda-szeroko.widoczny { display: inline-block; }
+.cell.metoda.ma-szeroko .metoda-naglowek[data-toggle-metoda] { padding-right: 210px; }
+/* 21.12 runda 4: 🔗 link do hasła — obok „⤢ Otwórz szeroko” */
+.metoda-link { position: absolute; top: 7px; right: 10px; display: none; font: 12.5px 'JetBrains Mono', monospace;
+  background: rgba(201,161,90,.12); color: #e8c37a; border: 1px solid rgba(201,161,90,.55); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.metoda-link:hover { background: #c9a15a; color: #1b1f2a; }
+.metoda-link.widoczny { display: inline-block; }
+/* 21.12 runda 5: 🔗 przy pojęciu i zadaniu — w linii z tytułem; dymek „Skopiowano link” */
+.metoda-link.lk-inline { position: static; vertical-align: middle; margin-left: 8px; padding: 1px 6px; font-size: 12px; }
+.link-dymek { position: fixed; z-index: 9999; background: #1b1f2a; color: #e8c37a; border: 1px solid #c9a15a; border-radius: 6px;
+  padding: 5px 10px; font: 13px system-ui, sans-serif; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cell.metoda.ma-szeroko .metoda-szeroko { right: 58px; }
+/* telefon: przyciski pod nagłówkiem, opis na całą szerokość (wcześniej ściśnięty w ~150 px) */
+@media (max-width: 600px) {
+  .cell.metoda.ma-szeroko .metoda-naglowek[data-toggle-metoda] { padding-right: 12px; }
+  .cell.metoda.ma-szeroko:hover .metoda-szeroko { display: none; }
+  .cell.metoda.ma-szeroko .metoda-szeroko.widoczny, .metoda-link.widoczny { position: static; display: inline-block; margin: 2px 0 6px 10px; }
+}
+
+/* 20.11 PRÓBKA pkt 4: zwinięta tabela modelu */
+details.mw-zwin { margin: 12px 0 10px; background: #fbf7ee; border: 1px solid #e2d6bb; border-left: 4px solid #4f7a5c; border-radius: 6px; color: #2a2a26; }
+details.mw-zwin > summary { list-style: none; cursor: pointer; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+details.mw-zwin > summary::-webkit-details-marker { display: none; }
+details.mw-zwin > summary:hover { background: #f3ead6; }
+details.mw-zwin > summary > .mw-tyt { margin: 0; }
+.mw-zw-k { margin-left: auto; font: 12.5px 'JetBrains Mono', monospace; color: #4f7a5c; white-space: nowrap; }
+.mw-zw-z, details.mw-zwin[open] .mw-zw-r { display: none; }
+details.mw-zwin[open] .mw-zw-z { display: inline; }
+details.mw-zwin[open] > summary { border-bottom: 1px solid #e2d6bb; }
+details.mw-zwin > .mw { margin: 0; border: 0; border-radius: 0 0 6px 6px; }
+
+/* 12.12: zwinięty blok danych w edytorze zadania */
+.CodeMirror .cm-dane-zwiniete { display: inline-block; padding: 1px 10px; border: 1px dashed #c9a24a; border-radius: 4px; color: #e6c06a; background: rgba(201, 162, 74, .12); cursor: pointer; font-style: italic; }
+.CodeMirror .cm-dane-zwiniete:hover { background: rgba(201, 162, 74, .25); }
+.CodeMirror .cm-dane-zwin { margin-left: 12px; padding: 1px 10px; border: 1px dashed #c9a24a; border-radius: 4px; color: #e6c06a; background: rgba(201, 162, 74, .12); cursor: pointer; font-size: 13px; white-space: nowrap; }
+.CodeMirror .cm-dane-zwin:hover { color: #e6c06a; border-color: #c9a24a; }
+.CodeMirror .cm-dane-tabela { margin-left: 10px; padding: 0 8px; border: 1px solid #66d9ef; border-radius: 4px; color: #66d9ef; cursor: pointer; font-size: 12px; white-space: nowrap; }
+.CodeMirror .cm-dane-tabela:hover { background: rgba(102, 217, 239, .15); }
+#dane-okno-tlo { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 9000; display: flex; align-items: center; justify-content: center; }
+#dane-okno { background: var(--paper, #fff); color: var(--ink, #222); border-radius: 8px; max-width: min(1000px, 94vw); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0, 0, 0, .4); }
+#dane-okno .dane-okno-nag { padding: 10px 16px; border-bottom: 1px solid var(--lab-siatka, #ddd); font-size: 14px; }
+#dane-okno .dane-okno-zamknij { float: right; cursor: pointer; padding: 0 6px; font-size: 16px; }
+#dane-okno .dane-okno-tresc { overflow: auto; padding: 0 16px 14px; }
+#dane-okno .dane-okno-tab { border-collapse: collapse; font: 13px/1.4 ui-monospace, Consolas, monospace; margin-top: 10px; }
+#dane-okno .dane-okno-tab th { position: sticky; top: 0; background: var(--paper, #fff); border-bottom: 2px solid var(--ink, #222); text-align: left; }
+#dane-okno .dane-okno-tab th, #dane-okno .dane-okno-tab td { padding: 3px 12px; white-space: pre; border-bottom: 1px solid var(--lab-siatka, #e4e4e4); }
+#dane-okno .dane-okno-nr { color: var(--lab-opis, #888); text-align: right; }
+
+/* 17.12 karty modeli 2.0: hasło Leksykonu → karta rodziny */
+.metoda-karta { margin: 4px 0 10px; font-size: 13.5px; color: #c9c2b2; }
+.metoda-karta a { font-weight: 600; color: #e8c37a; text-decoration: none; border-bottom: 1px dotted #e8c37a; }
+.metoda-karta a:hover { color: #f3d48a; }
+:is(.nk-panel, .ws-body) .metoda-karta { color: #5b5346; }
+:is(.nk-panel, .ws-body) .metoda-karta a { color: #8a6d1f; border-bottom-color: #8a6d1f; }
+
+/* 21.12 (próbka po teście na sucho): linijka „Na swojej tabeli” — od razu widoczna w rozwiniętym haśle */
+.metoda-na-tabeli { color: var(--tekst, #d8cfbf); font-size: 14px; margin: 4px 0 10px; padding: 6px 10px; border-left: 3px solid #4f7a5c; background: rgba(79,122,92,.12); border-radius: 0 4px 4px 0; }
+.metoda-na-tabeli code { color:#e8c37a; background:rgba(0,0,0,.28); padding:1px 5px; border-radius:3px; font-family:'JetBrains Mono',monospace; font-size:12.5px; }
+.nt-kopiuj { position: static; margin-left: 4px; }   /* 21.12 runda 8: static — inaczej leży na 🔗 w nagłówku hasła */
+.nk-panel .metoda-na-tabeli { color: #2b2f3a; }
+.nk-panel .metoda-na-tabeli code { color: #6b4a12; background: rgba(168,130,63,.16); }
+
+/* 22.12 runda 8: kontrast — jasny tekst na jasnym tle (Warsztat) i ciemny na ciemnym (Leksykon, Słownik) */
+.pw-komorka .tab-porownawcza th, .nk-panel .tab-porownawcza th { color: #6b4a12; background: rgba(168,130,63,.14); }
+.pw-komorka .tab-porownawcza td code, .nk-panel .tab-porownawcza td code { color: #6b4a12; background: rgba(168,130,63,.16); }
+.pw-komorka a.analiza-xlink { color: #6f551f; }
+#page-kompendium .kod-zwijany > summary, .nk-panel .kod-zwijany > summary { color: #7a5c24; }
+.cell.metoda details.mp-sek > summary { color: #d8b06a; }
+.cell.metoda details.mp-sek > summary .mw-zw-k { color: #8fbf9c; }
+.koncept-intro a.analiza-xlink, .metoda-opis a.analiza-xlink, .metoda-sens a.analiza-xlink { color: #d8b06a; }
+.koncept-intro a[href^="zywe/"], .metoda-opis a[href^="zywe/"], .metoda-sens a[href^="zywe/"] { color: #d8b06a; }
+:is(.nk-panel, .ws-body, #lc-panel, .panel) :is(.koncept-intro, .metoda-opis, .metoda-sens) a[href^="zywe/"] { color: #7a5c24; }
+:is(.nk-panel, .ws-body, #lc-panel, .panel) :is(.koncept-intro, .metoda-opis, .metoda-sens) a.analiza-xlink { color: #7a5c24; }
+.koncept-intro .mc-tab a.analiza-xlink, .koncept-intro table a.analiza-xlink { color: #7a5c24; }
+.nk-panel .cell.metoda details.mp-sek > summary { color: #7a5c24; }
+.nk-panel .cell.metoda details.mp-sek > summary .mw-zw-k { color: #3f6a4c; }
+.toc-pusto { padding: 8px 12px; font-size: 13px; color: #d8cfbf; }
+#tn-lista { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin-top: 8px; }
+#cells-pracownia .ws-opis { color: #c9c2b2; }
+#cells-pracownia :is(.pr-opis-karta, .ws-body) .ws-opis { color: #6b6558; }
+.pw-komorka a.analiza-xlink code { color: #6b4a12; }

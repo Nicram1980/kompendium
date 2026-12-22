@@ -1,0 +1,111 @@
+/* Panel lewy (spis treści / drzewo nawigacji). */
+  /* --- Layout: sidebar ToC (per-tab) + tresc --- */
+  #toc-panel {
+    position: fixed; top: 92px; left: 0; bottom: 0; width: var(--toc-w, 250px); box-sizing: border-box;
+    background: var(--ink-2); color: var(--paper); overflow-y: auto; padding: 20px 16px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    border-right: 1px solid rgba(201,161,90,0.25);
+    overscroll-behavior: contain;   /* koniec panelu nie przewija środka */
+  }
+  #toc-panel a { display: block; color: #cfc9b8; text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid transparent; line-height: 1.4; }
+  #toc-panel a:hover { color: var(--brass); border-left-color: var(--brass); }
+  #toc-panel a.toc-h1 { font-weight: 700; color: var(--paper); margin-top: 10px; }
+  #toc-panel a.toc-exercise { color: #9dc2a8; }
+  #toc-panel a.toc-syntax { color: #8fb8cf; }
+  #toc-panel a.toc-var { color: #d8b98a; }
+  .toc-dzial { margin-bottom: 4px; }
+  .toc-dzial-header {
+    width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700;
+    color: var(--brass); padding: 6px 4px; letter-spacing: 0.02em;
+  }
+  .toc-arrow { display: inline-block; transition: transform 0.15s ease; font-size: 10px; }
+  .toc-dzial.open > .toc-dzial-header .toc-arrow { transform: rotate(90deg); }
+  .toc-dzial-body { display: none; padding-left: 6px; }
+  .toc-dzial.open > .toc-dzial-body { display: block; }
+  .toc-node-row { display: flex; align-items: center; gap: 2px; }
+  .toc-node-toggle { background: none; border: none; cursor: pointer; color: #9a9484; padding: 2px; }
+  .toc-node.open > .toc-node-row .toc-arrow { transform: rotate(90deg); }
+  .toc-node-body { display: none; }
+  .toc-node.open > .toc-node-body { display: block; }
+
+  /* --- Przelacznik sortowania (Cwiczenia: wg modulow / wg trudnosci) --- */
+  /* --- Pole filtrowania drzewa (Kompendium, przyszle Zadania) --- */
+  .toc-filter-wrap { margin-bottom: 14px; }
+  .toc-filter-wrap input {
+    width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+    background: rgba(255,255,255,0.05); color: var(--paper); border: 1px solid rgba(201,161,90,0.25);
+    padding: 7px 10px; border-radius: 3px; box-sizing: border-box;
+  }
+  .toc-filter-wrap input::placeholder { color: #7a7568; }
+  .toc-filter-wrap input:focus { outline: none; border-color: var(--brass); }
+
+  .toc-sort-switch { display: flex; gap: 4px; margin-bottom: 14px; }
+  .toc-sort-btn {
+    flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+    background: rgba(255,255,255,0.05); color: #9a9484; border: 1px solid rgba(201,161,90,0.25);
+    padding: 6px 4px; cursor: pointer; letter-spacing: 0.02em; border-radius: 3px;
+  }
+  .toc-sort-btn:hover { color: var(--paper); border-color: rgba(201,161,90,0.5); }
+  .toc-sort-btn.active { background: var(--brass); color: var(--ink); border-color: var(--brass); }
+
+/* Scrollspy — węzeł drzewa odpowiadający treści aktualnie widocznej w panelu środkowym. */
+  #toc-panel a.aktywny,
+  #toc-panel a.toc-h1.aktywny,
+  #toc-panel .toc-dzial-header.aktywny {
+    color: var(--ink); background: var(--brass);
+    border-left-color: var(--brass); border-radius: 0 3px 3px 0;
+  }
+  #toc-panel a.aktywny:hover,
+  #toc-panel .toc-dzial-header.aktywny:hover { color: var(--ink); }
+
+/* 19.11 Porządki lewego panelu: krótka etykieta w jednej linijce + dymek z pełnym tytułem */
+  #toc-panel a.toc-krotka { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #toc-dymek { position: fixed; z-index: 60; max-width: 340px; display: none; flex-direction: column; gap: 5px;
+    background: var(--paper); color: var(--text-dark); border: 1px solid var(--brass); border-radius: 5px;
+    padding: 9px 11px; box-shadow: 0 6px 18px rgba(0,0,0,.35); font-size: 13px; line-height: 1.4; pointer-events: none; }
+  #toc-dymek.widoczny { display: flex; }
+  #toc-dymek b { font-family: 'Fraunces', serif; font-size: 14px; }
+  #toc-dymek code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; background: var(--paper-2); padding: 3px 5px; border-radius: 3px; word-break: break-word; }
+/* Uchwyt do zmiany szerokości panelu (prawa krawędź) */
+  #toc-uchwyt { position: fixed; top: 92px; bottom: 0; left: calc(var(--toc-w, 250px) - 3px); width: 7px; z-index: 16; cursor: col-resize; }
+  #toc-uchwyt:hover, body.toc-ciagnie #toc-uchwyt { background: rgba(201,161,90,.45); }
+  body.toc-ciagnie { cursor: col-resize; user-select: none; }
+  @media (max-width: 900px) { #toc-uchwyt { display: none; } }
+
+/* 19.11 Wygląd drzewa A+B+D+G. Klasa .toc-nowy: w PRÓBCE na jednej podliście, po akceptacji na całym #toc-list.
+   B — każdy poziom inny: dział duży złoty, podlista średnia jasna, hasło małe szare; wcięcie ok. 17 px na poziom.
+   A — pionowa linia-prowadnica przy otwartej grupie. G — liczba haseł. D — przyklejony nagłówek (js: ustawLepkie). */
+  .toc-lic { display: none; color: #b5ab97; font-weight: 400; font-size: 10.5px; margin-left: 5px; }
+  .toc-nowy .toc-lic, .toc-nowy.toc-node > .toc-node-row .toc-lic { display: inline; }
+  #toc-panel .toc-nowy [style*="margin-left"] { margin-left: 0 !important; }
+  #toc-panel .toc-nowy .toc-node-body,
+  #toc-panel .toc-nowy.toc-node > .toc-node-body { margin-left: 8px; padding-left: 9px; border-left: 1px solid transparent; }
+  #toc-panel .toc-nowy .toc-node.open > .toc-node-body,
+  #toc-panel .toc-nowy.toc-node.open > .toc-node-body { border-left-color: rgba(201,161,90,.4); }
+  #toc-panel #toc-list.toc-nowy .toc-dzial-header,
+  #toc-panel .toc-dzial.toc-nowy > .toc-dzial-header { font-size: 14px; }
+  #toc-panel .toc-nowy .toc-node > .toc-node-row > a,
+  #toc-panel .toc-nowy.toc-node > .toc-node-row > a { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  #toc-panel .toc-nowy .toc-node > .toc-node-row > a:not(.aktywny):not(:hover),
+  #toc-panel .toc-nowy.toc-node > .toc-node-row > a:not(.aktywny):not(:hover) { color: #e3d9c2; }
+  #toc-panel #toc-list.toc-nowy .toc-dzial-body > .toc-node > .toc-node-row > a,
+  #toc-panel .toc-dzial.toc-nowy > .toc-dzial-body > .toc-node > .toc-node-row > a { font-size: 12.5px; font-weight: 700; margin-top: 6px; }
+  #toc-panel #toc-list.toc-nowy .toc-dzial-body > .toc-node > .toc-node-row > a:not(.aktywny):not(:hover),
+  #toc-panel .toc-dzial.toc-nowy > .toc-dzial-body > .toc-node > .toc-node-row > a:not(.aktywny):not(:hover) { color: #f6efdf; }
+  #toc-panel .toc-nowy .toc-node-body > a,
+  #toc-panel .toc-nowy .toc-dzial-body > a { font-size: 11.5px; font-weight: 400; margin-top: 0; padding-top: 3px; padding-bottom: 3px; }
+  #toc-panel .toc-nowy .toc-node-body > a:not(.aktywny):not(:hover),
+  #toc-panel .toc-nowy .toc-dzial-body > a:not(.aktywny):not(:hover) { color: #aaa391; }
+  #toc-panel .toc-lepki { position: sticky; background: var(--ink-2); }
+
+/* 19.11 cz. 3 — cień pod najniższym przyklejonym nagłówkiem, podgrupa przynależności, podświetlone hasło */
+  #toc-panel .toc-lepki { box-shadow: 0 1px 0 var(--ink-2); }
+  #toc-panel .toc-lepki.toc-cien { box-shadow: 0 1px 0 var(--ink-2), 0 7px 8px -4px rgba(0,0,0,.65); border-bottom: 1px solid rgba(201,161,90,.28); }
+  #toc-panel .toc-nowy a.toc-grupa { cursor: pointer; font-style: italic; }
+  #toc-panel .toc-nowy a.toc-grupa:not(:hover) { color: #d9c9a3 !important; }
+  #toc-panel .toc-nowy a.aktywne-haslo { color: var(--ink) !important; background: rgba(201,161,90,.85); border-left-color: var(--brass); border-radius: 0 3px 3px 0; }
+
+/* odsyłacz „↗ używany też w…” — hasło stoi w innej szufladzie */
+#toc-list a.toc-odsylacz { cursor: pointer; font-style: italic; opacity: .8; }
+#toc-list a.toc-odsylacz:hover { opacity: 1; }

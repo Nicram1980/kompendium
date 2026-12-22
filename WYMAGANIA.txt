@@ -1,0 +1,48 @@
+KOMPENDIUM — CO JEST POTRZEBNE NA KOMPUTERZE
+=============================================
+
+Sprawdzisz to też na stronie: Pracownia → 🔧 Ten komputer (pokazuje, co działa, a czego brakuje).
+
+1) PRZEGLĄDARKA + INTERNET  — wystarczy do czytania i „Uruchom”
+   • Kompendium, Leksykon, zadania, Laboratorium, Słowniki, panele z suwakami.
+   • Python w przykładach działa W PRZEGLĄDARCE (Pyodide) — pierwsze uruchomienie pobiera
+     go z internetu (ok. 30 MB), potem przeglądarka trzyma go w pamięci.
+   • Bez Pythona na komputerze otwierasz po prostu index.html (tryb ograniczony).
+
+2) PYTHON 3.8+  — normalny start (START-Kompendium)
+   • https://www.python.org/downloads/  → w instalatorze ZAZNACZ „Add python.exe to PATH”.
+   • Daje: lokalny serwer strony (zawsze świeże pliki), odświeżanie spisu po nowej paczce.
+   • Uwaga Windows: polecenie „python” bywa skrótem do Sklepu Microsoft, który tylko udaje
+     Pythona. START-Kompendium to rozpoznaje i powie, co zrobić.
+
+3) NODE.JS (wersja LTS)  — pośrednik do Claude (bridge)
+   • https://nodejs.org
+   • Bez niego nie działają: Generuj zadanie (tryb Claude),
+     Pomóż z kodem, ocena rozwiązań.
+
+4) CLAUDE CODE + własne płatne konto Claude (np. plan Pro)  — „silnik” funkcji z AI
+   • Windows (PowerShell):  irm https://claude.ai/install.ps1 | iex
+     (albo: winget install Anthropic.ClaudeCode)
+   • Mac / Linux (terminal):  curl -fsSL https://claude.ai/install.sh | bash
+   • Potem w terminalu wpisz:  claude   i zaloguj się kontem Claude.
+   • Aktualne instrukcje: https://docs.claude.com/en/docs/claude-code/overview
+
+5) OPCJONALNIE: dokładna szukajka semantyczna
+   • w terminalu:  pip install sentence-transformers
+   • bez tego szukajka i tak działa (model ładuje się w przeglądarce, wolniej).
+
+6) OPCJONALNIE: Keras / TensorFlow / PyTorch  — przycisk „▶ Uruchom u mnie” przy sieciach neuronowych
+   • Ciemne bloki z sieciami (Keras, PyTorch) nie działają w przeglądarce. Strona sama sprawdza komputer:
+       – jest biblioteka (i start przez START-Kompendium) → „▶ Uruchom u mnie” (liczy Python na tym komputerze);
+       – jest Python, brak biblioteki → przycisk „⬇ Zainstaluj …” (pip pobiera ją z internetu, kilka minut;
+         to samo w Pracownia → 🔧 Ten komputer);
+       – brak Pythona / strona otwarta z pliku → „📋 Kopiuj kod i otwórz Colab” i „⬇ Notatnik .ipynb”.
+   • Ręcznie (w terminalu):  python -m pip install tensorflow keras
+                             python -m pip install torch torchvision
+                             python -m pip install ultralytics scikit-image   (YOLO i SAM — wykrywanie i maski na zdjęciach)
+     (Linux: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu — wersja bez karty graficznej, mniejsza)
+   • Google Colab (https://colab.research.google.com) — za darmo, wystarczy konto Google; Keras, TensorFlow
+     i PyTorch (z torchvision) są tam już zainstalowane; ultralytics doinstaluje pierwsza linijka kodu (!pip install).
+
+Po instalacji: zamknij okno START-Kompendium (jeśli otwarte) i uruchom je ponownie —
+na początku wypisze, co znalazło, a czego brakuje.

@@ -1,0 +1,41 @@
+/* „💬 Opinia” — przycisk w górnym pasku i okno (js/opinia.js). */
+#op-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  background: transparent; color: var(--brass); border: 1px solid rgba(201,161,90,0.55); border-radius: 6px;
+  padding: 6px 12px; margin: 0 10px; cursor: pointer;
+}
+#op-btn:hover { background: rgba(201,161,90,0.15); color: var(--paper); }
+#op-tlo { position: fixed; inset: 0; z-index: 100; background: rgba(15,17,24,0.6); display: flex; align-items: flex-start; justify-content: center; padding: 70px 16px 16px; overflow-y: auto; }
+#op-tlo[hidden] { display: none; }
+#op-okno { position: relative; width: min(640px, 100%); background: var(--lab-papier); color: var(--text-dark); border-radius: 10px; padding: 22px 26px; box-shadow: 0 12px 40px rgba(0,0,0,0.35); font-size: 14.5px; line-height: 1.5; }
+#op-okno h2 { font-family: 'Fraunces', serif; margin: 0 0 4px; font-size: 21px; }
+#op-okno .op-lead { margin: 0 0 12px; color: var(--lab-opis); }
+#op-okno .op-x { position: absolute; top: 10px; right: 14px; border: none; background: none; font-size: 24px; cursor: pointer; color: var(--lab-opis); }
+#op-okno .op-ocena { border: none; padding: 0; margin: 0 0 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#op-okno .op-ocena legend { font-weight: 600; margin-bottom: 6px; }
+#op-okno .op-ocena legend span, #op-okno .op-ocena small { color: var(--lab-opis); font-weight: 400; }
+#op-okno .op-ocena label input { position: absolute; opacity: 0; }
+#op-okno .op-ocena label span { display: inline-block; width: 34px; text-align: center; padding: 5px 0; border: 1px solid var(--lab-siatka); border-radius: 6px; cursor: pointer; background: #fff; }
+#op-okno .op-ocena label input:checked + span { background: var(--lab-zloty); border-color: var(--lab-zloty-ciemny); font-weight: 700; }
+#op-okno .op-ocena label input:focus-visible + span { outline: 2px solid var(--lab-niebieski); }
+#op-okno .op-pole { display: block; font-weight: 600; margin-bottom: 10px; }
+#op-okno textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-weight: 400; padding: 7px 9px; border: 1px solid var(--lab-siatka); border-radius: 6px; resize: vertical; }
+#op-okno .op-check { display: block; margin: 4px 0 12px; font-size: 13.5px; }
+#op-okno .op-info { background: var(--paper-2); border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; font-size: 13.5px; }
+#op-okno .op-info summary { cursor: pointer; font-weight: 600; }
+#op-okno .op-info ul { margin: 8px 0 2px; padding-left: 18px; }
+#op-okno .op-info a { color: var(--lab-niebieski); }
+#op-okno .op-podglad-nag { font-size: 13px; color: var(--lab-opis); margin-bottom: 4px; }
+#op-okno .op-tab { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }
+#op-okno .op-tab th { text-align: left; white-space: nowrap; vertical-align: top; padding: 4px 10px 4px 0; color: var(--lab-opis); font-weight: 600; width: 1%; }
+#op-okno .op-tab td { padding: 4px 0; border-bottom: 1px solid var(--lab-siatka); word-break: break-word; }
+#op-okno .op-akcje { display: flex; gap: 10px; flex-wrap: wrap; }
+#op-okno .op-akcje button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 6px; cursor: pointer; border: 1px solid var(--lab-siatka); background: #fff; }
+#op-okno .op-akcje .op-glowny { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#op-okno #op-info { margin-top: 10px; font-size: 13.5px; color: var(--lab-zielony); min-height: 1em; }
+#op-okno .op-szary { color: var(--lab-opis); font-size: 12.5px; }
+#op-okno .op-dotyczy { border: 1px solid var(--lab-siatka); border-radius: 6px; padding: 8px 12px 10px; margin: 0 0 12px; background: #fff; }
+#op-okno .op-dotyczy[hidden] { display: none; }
+#op-okno .op-dotyczy legend { font-weight: 600; padding: 0 4px; }
+#op-okno .op-dotyczy label { display: block; margin-top: 4px; cursor: pointer; }
+.kmp-pobierz, .kmp-pobierz:visited { color: inherit; white-space: nowrap; font-weight: 600; text-decoration: underline; }

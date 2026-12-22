@@ -1,0 +1,351 @@
+{
+ ".T": {
+  "metoda-atr-dane": "STALY",
+  "metoda-ml-cosine-similarity": "ZMIENIA",
+  "metoda-ml-count-vectorizer": "ZMIENIA",
+  "metoda-ml-keras-pytorch-praktyka-3": "ZMIENIA",
+  "metoda-ml-kmeans-klaster-nie-jest-klasa-api-1": "STALY",
+  "metoda-ml-lr-range-test": "ZMIENIA",
+  "metoda-ml-stabilne-trenowanie-5": "ZMIENIA",
+  "metoda-ml-upsampling2d": "ZMIENIA",
+  "metoda-ml-zamrazanie": "ZMIENIA",
+  "metoda-np-pinv": "ZMIENIA",
+  "metoda-pd-transpozycja": "ZMIENIA",
+  "metoda-struktura-i-atrybuty-danych-5": "ZMIENIA",
+  "metoda-viz-contour": "STALY",
+  "metoda-zmiana-ksztaltu-tablicy-2": "ZMIENIA"
+ },
+ ".cat.categories / .cat.codes": {
+  "metoda-optymalizacja-pamieci-ramki-2": "BRAK_OBIEKTU"
+ },
+ ".columns / .index": {
+  "metoda-32-analiza-macierzy-korelacji-3": "ZMIENIA",
+  "metoda-33-seaborn-wykresy-statystyczne-viz-5": "STALY",
+  "metoda-atr-dane": "STALY",
+  "metoda-ml-logreg-wspolczynniki": "STALY",
+  "metoda-ml-regresja-poglebienie-4": "ZMIENIA",
+  "metoda-ml-validation-curve": "BRAK_OBIEKTU",
+  "metoda-pandas-indeks-nazwy-laczenie-3": "ZMIENIA",
+  "metoda-pandas-leksykon-dodatkowe-11": "ZMIENIA",
+  "metoda-pandas-leksykon-dodatkowe-9": "ZMIENIA",
+  "metoda-porzadkowanie-i-wyszukiwanie-w-liscie-4": "BRAK_OBIEKTU",
+  "metoda-sklearn-narzedzia-leksykon-1": "BRAK_OBIEKTU",
+  "metoda-wizualizacja-boxplot-viz-1": "STALY",
+  "metoda-wizualizacja-countplot-viz-1": "STALY",
+  "metoda-wizualizacja-lineplot-viz-1": "STALY",
+  "metoda-wizualizacja-matplotlib-oo-viz-2": "ZMIENIA"
+ },
+ ".dt.year / .dt.month / .dt.day / .dt.hour / .dt.dayofweek": {
+  "metoda-pandas-leksykon-dodatkowe-15": "BRAK_OBIEKTU",
+  "metoda-pd-dt-isocalendar": "BRAK_OBIEKTU",
+  "metoda-pd-dt-to-period": "BRAK_OBIEKTU"
+ },
+ ".dtype / .dtypes": {
+  "metoda-atr-dane": "STALY",
+  "metoda-eksploracja-struktury-danych-5": "STALY",
+  "metoda-pandas-leksykon-dodatkowe-10": "STALY",
+  "metoda-pandas-leksykon-dodatkowe-18": "ZMIENIA",
+  "metoda-pandas-leksykon-dodatkowe-2": "ZMIENIA",
+  "metoda-par-dtype": "ZMIENIA",
+  "metoda-pd-transpozycja": "ZMIENIA",
+  "metoda-struktura-i-atrybuty-danych-4": "ZMIENIA",
+  "metoda-tworzenie-ramek-danych-dataframe-2": "ZMIENIA",
+  "metoda-wczytywanie-plikow-csv-z-optymalizacja-1": "ZMIENIA"
+ },
+ ".nbytes / .itemsize": {
+  "metoda-numpy-dodatkowe-funkcje-14": "ZMIENIA"
+ },
+ ".ndim / .size": {
+  "metoda-atr-dane": "STALY",
+  "metoda-eksploracja-struktury-danych-3": "STALY",
+  "metoda-grupowanie-wielopoziomowe-groupby-10": "STALY",
+  "metoda-ml-gap-flatten": "ZMIENIA",
+  "metoda-ml-keras-compile": "STALY",
+  "metoda-ml-obrazy-pod-model": "ZMIENIA",
+  "metoda-ml-warstwy-pomocnicze": "ZMIENIA",
+  "metoda-ml-zamrazanie": "ZMIENIA",
+  "metoda-np-broadcast-to": "ZMIENIA",
+  "metoda-struktura-i-atrybuty-danych-2": "ZMIENIA",
+  "metoda-struktura-i-atrybuty-danych-3": "ZMIENIA"
+ },
+ ".shape": {
+  "metoda-32-analiza-macierzy-korelacji-2": "ZMIENIA",
+  "metoda-32-analiza-macierzy-korelacji-3": "STALY",
+  "metoda-agregacje-statystyczne-i-parametr-axis-2": "ZMIENIA",
+  "metoda-atr-dane": "STALY",
+  "metoda-broadcasting-1": "ZMIENIA",
+  "metoda-broadcasting-2": "ZMIENIA",
+  "metoda-eksploracja-struktury-danych-3": "STALY",
+  "metoda-linalg-13": "STALY",
+  "metoda-linalg-3": "ZMIENIA",
+  "metoda-linalg-rank": "STALY",
+  "metoda-ml-adj-r2": "ZMIENIA",
+  "metoda-ml-augmentacja": "ZMIENIA",
+  "metoda-ml-gap-flatten": "ZMIENIA",
+  "metoda-ml-hist-gb": "STALY",
+  "metoda-ml-keras-compile": "STALY",
+  "metoda-ml-kmeans-klaster-nie-jest-klasa-api-2": "STALY",
+  "metoda-ml-n-feature-union": "ZMIENIA",
+  "metoda-ml-obrazy-pod-model": "ZMIENIA",
+  "metoda-ml-polynomial-features": "ZMIENIA",
+  "metoda-ml-przeglad-algorytmow-2": "STALY",
+  "metoda-ml-regresja-statystyka-4": "ZMIENIA",
+  "metoda-ml-spatial-dropout": "STALY",
+  "metoda-ml-upsampling2d": "ZMIENIA",
+  "metoda-ml-warstwy-gdzie": "ZMIENIA",
+  "metoda-ml-warstwy-pomocnicze": "ZMIENIA",
+  "metoda-ml-zamrazanie": "ZMIENIA",
+  "metoda-ml-zbiory-obrazow": "ZMIENIA",
+  "metoda-np-broadcast-to": "ZMIENIA",
+  "metoda-np-einsum": "ZMIENIA",
+  "metoda-np-expand-dims": "ZMIENIA",
+  "metoda-np-newaxis": "ZMIENIA",
+  "metoda-numpy-dodatkowe-funkcje-1": "ZMIENIA",
+  "metoda-numpy-dodatkowe-funkcje-10": "ZMIENIA",
+  "metoda-numpy-dodatkowe-funkcje-12": "ZMIENIA",
+  "metoda-numpy-dodatkowe-funkcje-32": "STALY",
+  "metoda-numpy-liczby-losowe-2": "ZMIENIA",
+  "metoda-numpy-liczby-losowe-4": "ZMIENIA",
+  "metoda-pandas-leksykon-dodatkowe-2": "ZMIENIA",
+  "metoda-par-keepdims": "ZMIENIA",
+  "metoda-par-size": "ZMIENIA",
+  "metoda-sklearn-narzedzia-leksykon-1": "STALY",
+  "metoda-sns-load-dataset": "ZMIENIA",
+  "metoda-struktura-i-atrybuty-danych-1": "ZMIENIA",
+  "metoda-struktura-i-atrybuty-danych-5": "ZMIENIA"
+ },
+ ".str / .dt / .cat": {
+  "metoda-audyt-jakosci-danych-2": "BRAK_OBIEKTU",
+  "metoda-optymalizacja-pamieci-ramki-2": "BRAK_OBIEKTU",
+  "metoda-pandas-leksykon-dodatkowe-10": "BRAK_OBIEKTU",
+  "metoda-pandas-leksykon-dodatkowe-15": "ZMIENIA",
+  "metoda-pandas-leksykon-dodatkowe-18": "ZMIENIA",
+  "metoda-pandas-leksykon-dodatkowe-3": "ZMIENIA",
+  "metoda-par-key": "BRAK_OBIEKTU",
+  "metoda-pd-dt-isocalendar": "BRAK_OBIEKTU",
+  "metoda-pd-dt-to-period": "BRAK_OBIEKTU",
+  "metoda-pd-explode": "BRAK_OBIEKTU",
+  "metoda-pd-map": "BRAK_OBIEKTU",
+  "metoda-pd-str-contains": "BRAK_OBIEKTU",
+  "metoda-pd-str-len": "ZMIENIA",
+  "metoda-pd-str-lower": "ZMIENIA",
+  "metoda-pd-str-replace": "STALY",
+  "metoda-pd-str-strip": "ZMIENIA",
+  "metoda-podstawowe-statystyki-i-opisy-2": "ZMIENIA",
+  "metoda-tworzenie-nowych-cech-feature-engineering-6": "ZMIENIA"
+ },
+ ".values / .to_numpy()": {
+  "metoda-ml-gap-flatten": "BRAK_OBIEKTU",
+  "metoda-ml-map-detekcja": "BRAK_OBIEKTU",
+  "metoda-ml-n-feature-names-out": "STALY",
+  "metoda-ml-silhouette": "BRAK_OBIEKTU",
+  "metoda-ml-target-encoder": "ZMIENIA",
+  "metoda-pandas-leksykon-dodatkowe-2": "STALY",
+  "metoda-slowniki-dictionaries-mapowanie-klucz-wartosc-1": "BRAK_OBIEKTU",
+  "metoda-slowniki-dictionaries-mapowanie-klucz-wartosc-2": "BRAK_OBIEKTU",
+  "metoda-slowniki-dictionaries-mapowanie-klucz-wartosc-3": "BRAK_OBIEKTU",
+  "metoda-slowniki-dictionaries-mapowanie-klucz-wartosc-9": "BRAK_OBIEKTU",
+  "metoda-tworzenie-i-laczenie-slownikow-5": "BRAK_OBIEKTU",
+  "metoda-wizualizacja-lineplot-viz-1": "STALY",
+  "metoda-wizualizacja-matplotlib-oo-viz-2": "ZMIENIA"
+ },
+ "alpha_ / alphas_": {
+  "metoda-ml-regularyzacja-4": "ZMIENIA"
+ },
+ "best_estimator_": {
+  "metoda-sklearn-narzedzia-leksykon-11": "ZMIENIA"
+ },
+ "best_params_": {
+  "metoda-ml-n-halving": "ZMIENIA",
+  "metoda-ml-n-krok-parametr": "STALY",
+  "metoda-ml-n-make-scorer": "ZMIENIA",
+  "metoda-ml-n-szablon-strojenia": "ZMIENIA",
+  "metoda-sklearn-narzedzia-leksykon-11": "ZMIENIA"
+ },
+ "best_score_": {
+  "metoda-ml-n-make-scorer": "ZMIENIA",
+  "metoda-ml-n-szablon-strojenia": "ZMIENIA",
+  "metoda-ml-randomized-search": "ZMIENIA",
+  "metoda-sklearn-narzedzia-leksykon-11": "ZMIENIA"
+ },
+ "best_validation_score_": {
+  "metoda-ml-keras-pytorch-praktyka-2": "ZMIENIA"
+ },
+ "best_validation_score_ / validation_scores_": {
+  "metoda-ml-keras-pytorch-praktyka-2": "ZMIENIA"
+ },
+ "classes_": {
+  "metoda-ml-logreg-wieloklasowa": "STALY",
+  "metoda-sklearn-narzedzia-leksykon-17": "STALY"
+ },
+ "cluster_centers_": {
+  "metoda-ml-kmeans-klaster-nie-jest-klasa-api-1": "ZMIENIA"
+ },
+ "coef_": {
+  "metoda-atr-model": "ZMIENIA",
+  "metoda-ml-breast-cancer-klasyfikacja-api-1": "ZMIENIA",
+  "metoda-ml-logreg-wspolczynniki": "ZMIENIA",
+  "metoda-ml-n-clone": "ZMIENIA",
+  "metoda-ml-n-select-from-model": "BRAK_OBIEKTU",
+  "metoda-ml-n-stacking": "ZMIENIA",
+  "metoda-ml-podstawowe-pojecia-api-1": "STALY",
+  "metoda-ml-quantile-regressor": "ZMIENIA",
+  "metoda-ml-regresja-liniowa-baseline-api-1": "ZMIENIA",
+  "metoda-ml-regresja-poglebienie-2": "ZMIENIA",
+  "metoda-ml-regularyzacja-1": "ZMIENIA",
+  "metoda-ml-regularyzacja-2": "ZMIENIA",
+  "metoda-ml-regularyzacja-3": "ZMIENIA",
+  "metoda-sklearn-narzedzia-leksykon-10": "ZMIENIA",
+  "metoda-sklearn-narzedzia-leksykon-14": "ZMIENIA"
+ },
+ "coefs_": {
+  "metoda-ml-architektury-transfer-5": "ZMIENIA",
+  "metoda-ml-stabilne-trenowanie-2": "ZMIENIA",
+  "metoda-ml-warstwy-gdzie": "ZMIENIA",
+  "metoda-ml-zamrazanie": "STALY"
+ },
+ "coefs_ / intercepts_": {
+  "metoda-ml-architektury-transfer-5": "ZMIENIA",
+  "metoda-ml-stabilne-trenowanie-2": "ZMIENIA",
+  "metoda-ml-warstwy-gdzie": "ZMIENIA",
+  "metoda-ml-zamrazanie": "STALY"
+ },
+ "components_": {
+  "metoda-ml-kmeans-klaster-nie-jest-klasa-api-2": "ZMIENIA"
+ },
+ "cv_results_ / best_index_": {
+  "metoda-ml-randomized-search": "ZMIENIA"
+ },
+ "data_min_ / data_max_": {
+  "metoda-ml-minmax": "ZMIENIA"
+ },
+ "estimator_": {
+  "metoda-ml-n-select-from-model": "ZMIENIA"
+ },
+ "estimators_": {
+  "metoda-ml-adaboost": "ZMIENIA",
+  "metoda-ml-przeglad-algorytmow-4": "ZMIENIA"
+ },
+ "exog / df_resid": {
+  "metoda-ml-het-breuschpagan": "ZMIENIA"
+ },
+ "explained_variance_ratio_": {
+  "metoda-ml-kmeans-klaster-nie-jest-klasa-api-2": "ZMIENIA"
+ },
+ "feature_importances_": {
+  "metoda-ml-n-permutation-importance": "STALY",
+  "metoda-ml-n-stacking": "STALY",
+  "metoda-ml-przeglad-algorytmow-4": "ZMIENIA"
+ },
+ "final_estimator_": {
+  "metoda-ml-n-stacking": "ZMIENIA"
+ },
+ "hat_matrix_diag / cooks_distance": {
+  "metoda-ml-ols-influence": "ZMIENIA"
+ },
+ "history": {
+  "metoda-ml-history": "ZMIENIA"
+ },
+ "inertia_": {
+  "metoda-ml-kmeans-klaster-nie-jest-klasa-api-1": "ZMIENIA"
+ },
+ "intercept_": {
+  "metoda-atr-model": "ZMIENIA",
+  "metoda-ml-breast-cancer-klasyfikacja-api-1": "ZMIENIA",
+  "metoda-ml-regresja-liniowa-baseline-api-1": "ZMIENIA"
+ },
+ "intercepts_": {
+  "metoda-ml-architektury-transfer-5": "ZMIENIA",
+  "metoda-ml-warstwy-gdzie": "ZMIENIA",
+  "metoda-ml-zamrazanie": "STALY"
+ },
+ "labels_": {
+  "metoda-ml-kmeans-klaster-nie-jest-klasa-api-1": "ZMIENIA"
+ },
+ "location_": {
+  "metoda-ml-elliptic-envelope": "ZMIENIA"
+ },
+ "loss_": {
+  "metoda-ml-sieci-neuronowe-3": "ZMIENIA",
+  "metoda-ml-uczenie-sieci-5": "ZMIENIA",
+  "metoda-ml-zapis-sieci": "ZMIENIA"
+ },
+ "loss_curve_ / loss_": {
+  "metoda-ml-sieci-neuronowe-3": "ZMIENIA",
+  "metoda-ml-uczenie-sieci-5": "ZMIENIA",
+  "metoda-ml-zapis-sieci": "ZMIENIA"
+ },
+ "mean_": {
+  "metoda-ml-generalizacja-cv-leakage-api-2": "ZMIENIA"
+ },
+ "n_candidates_ / n_resources_": {
+  "metoda-ml-n-halving": "ZMIENIA"
+ },
+ "n_features_in_": {
+  "metoda-ml-podstawowe-pojecia-api-1": "STALY"
+ },
+ "n_iter_": {
+  "metoda-ml-akt-relu": "ZMIENIA",
+  "metoda-ml-keras-pytorch-praktyka-2": "ZMIENIA",
+  "metoda-par-max-iter": "ZMIENIA"
+ },
+ "n_support_": {
+  "metoda-ml-przeglad-algorytmow-2": "ZMIENIA"
+ },
+ "out_activation_": {
+  "metoda-ml-akt-gdzie": "ZMIENIA",
+  "metoda-ml-akt-identity": "STALY"
+ },
+ "outliers_": {
+  "metoda-sklearn-narzedzia-leksykon-14": "ZMIENIA"
+ },
+ "params / bse / tvalues / pvalues": {
+  "metoda-ml-hc3": "ZMIENIA",
+  "metoda-ml-ols-influence": "ZMIENIA",
+  "metoda-ml-regresja-statystyka-1": "ZMIENIA",
+  "metoda-ml-regresja-statystyka-3": "ZMIENIA",
+  "metoda-ml-sm-logit": "ZMIENIA",
+  "metoda-ml-sm-ols": "ZMIENIA"
+ },
+ "ranking_ / support_": {
+  "metoda-ml-n-rfe": "ZMIENIA"
+ },
+ "resid / fittedvalues": {
+  "metoda-ml-het-breuschpagan": "ZMIENIA"
+ },
+ "rsquared / rsquared_adj / fvalue / f_pvalue": {
+  "metoda-ml-regresja-statystyka-4": "ZMIENIA",
+  "metoda-ml-sm-ols": "ZMIENIA"
+ },
+ "scale_": {
+  "metoda-ml-generalizacja-cv-leakage-api-2": "ZMIENIA"
+ },
+ "statistics_": {
+  "metoda-ml-imputer": "ZMIENIA"
+ },
+ "support_": {
+  "metoda-ml-n-rfe": "ZMIENIA"
+ },
+ "support_vectors_": {
+  "metoda-ml-przeglad-algorytmow-2": "ZMIENIA"
+ },
+ "support_vectors_ / n_support_": {
+  "metoda-ml-przeglad-algorytmow-2": "ZMIENIA"
+ },
+ "target": {
+  "metoda-ml-augmentacja": "STALY",
+  "metoda-ml-cutout": "STALY",
+  "metoda-ml-n-select-from-model": "STALY",
+  "metoda-ml-n-select-kbest": "STALY",
+  "metoda-ml-zbiory-obrazow": "STALY"
+ },
+ "trainable": {
+  "metoda-ml-zamrazanie": "BRAK_OBIEKTU"
+ },
+ "variances_": {
+  "metoda-ml-n-variance-threshold": "ZMIENIA"
+ },
+ "vocabulary_": {
+  "metoda-ml-count-vectorizer": "ZMIENIA"
+ }
+}

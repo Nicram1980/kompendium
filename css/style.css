@@ -1,0 +1,9 @@
+
+/* Wskaźnik leniwego ładowania treści zakładki (cutover na manifest+loader) */
+.ladowanie-tresci, .ladowanie-blad {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--tekst-drugorzedny, #888);
+  font-size: 15px;
+}
+.ladowanie-blad { color: #c0392b; }

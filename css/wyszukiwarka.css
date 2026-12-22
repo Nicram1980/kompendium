@@ -1,0 +1,755 @@
+/* DZIAŁ Pracownia — środek + lewy panel funkcji */
+.pracownia-tytul { font-family: 'Fraunces', serif; color: var(--paper); font-weight: 700; font-size: 20px; margin: 6px 0 16px; }
+.pracownia-pole input { width: 100%; padding: 11px 14px; font-size: 15px; background: #0f1218; color: var(--paper);
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; margin-bottom: 18px; box-sizing: border-box; }
+.pracownia-empty { color: #b9b2a3; padding: 24px 4px; font-size: 13px; }
+.pracownia-placeholder { background: var(--paper); border-left: 5px solid var(--brass); padding: 16px 18px;
+  border-radius: 4px; line-height: 1.6; color: #2b2b2b; }
+.pracownia-powiazane { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(201,161,90,0.25);
+  color: var(--paper); font-size: 12.5px; line-height: 1.9; }
+.pracownia-powiazane span { color: var(--brass); font-weight: 600; margin-right: 6px; }
+.pracownia-powiazane a { color: #d8c7a6; text-decoration: none; }
+.pracownia-powiazane a:hover { text-decoration: underline; }
+/* lewy panel: lista funkcji do wyboru */
+.pr-funkcje { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.pr-funkcja { text-align: left; background: transparent; color: var(--paper); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 6px; padding: 10px 12px; cursor: pointer; font-size: 13.5px; }
+.pr-funkcja:hover { background: rgba(201,161,90,0.12); }
+.pr-funkcja.active { background: rgba(201,161,90,0.2); border-color: var(--brass); color: #fff; }
+.pr-funkcja.pr-wkrotce { opacity: 0.6; }
+.pr-funkcja .pr-tag { font-size: 10px; color: var(--brass); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Pracownia — funkcja Generuj zadanie (tryb Bez-AI) */
+.gen-tryby { display: flex; gap: 6px; margin-bottom: 14px; }
+.gen-tryb { background: transparent; color: var(--paper); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+.gen-tryb.active { background: rgba(201,161,90,0.2); border-color: var(--brass); color: #fff; }
+.gen-tryb:disabled { color: #9aa0ac; border-style: dashed; cursor: not-allowed; }
+.gen-filtry { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; }
+.gen-filtry label { color: var(--paper); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+.gen-filtry select, .gen-filtry input { background: #0f1218; color: var(--paper);
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+.gen-filtry input { min-width: 260px; }
+.gen-losuj { background: var(--brass); color: #1b1f2a; border: none; border-radius: 6px;
+  padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer; }
+.gen-losuj:hover { filter: brightness(1.05); }
+.gen-info { color: #b9b2a3; font-size: 12.5px; margin: 4px 0 14px; }
+.gen-info strong { color: var(--brass); }
+.gen-kolejne { background: transparent; color: var(--brass); border: 1px solid var(--brass);
+  border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer; margin-left: 8px; }
+.gen-ost { margin-top: 6px; font-size: .85em; opacity: .85; }   /* 21.12: „↩ Wróć do:” ostatnie zadania */
+.gen-ost a.gen-ostatnie { color: var(--brass); }
+
+/* Pracownia — status bridge + wynik z Claude Code */
+.gen-status { font-size: 12px; margin: 2px 0 12px; color: #b9b2a3; }
+.gen-status code { background: var(--paper-2); color: #2b2b2b; padding: 1px 5px; border-radius: 3px; font-size: 11px; }
+.gen-ok { color: var(--moss); font-weight: 600; }
+.gen-off { color: var(--rust); font-weight: 600; }
+.gen-notka { color: var(--muted, #8a8f9c); font-size: .92em; }
+/* 22.12: „wymaga Claude” przy funkcjach + jedna instrukcja włączenia */
+.gen-tryb .pr-tag, .gen-ocena-akcja > .pr-tag { font-size: 10px; color: var(--brass); text-transform: uppercase; letter-spacing: 0.04em; }
+.pr-claude-jak { margin-top: 6px; }
+.pr-claude-jak summary { cursor: pointer; color: var(--brass); }
+.pr-claude-kroki { margin: 6px 0 0; padding-left: 20px; line-height: 1.6; }
+.gen-claude-wynik { background: var(--paper); color: #2b2b2b; border-left: 5px solid var(--brass);
+  padding: 16px 18px; border-radius: 4px; white-space: pre-wrap; font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px; line-height: 1.5; overflow-x: auto; }
+
+/* Pracownia — sekcja „co zrobiłem" pod wygenerowanym zadaniem */
+.gen-cozrobilem .gen-cozrobilem-info { color: var(--text-muted); font-size: 12px; margin: 0 0 8px; }
+.gen-opis-input { width: 100%; box-sizing: border-box; padding: 9px 11px; font-size: 13px; line-height: 1.5;
+  border: 1px solid rgba(0,0,0,0.15); border-radius: 6px; background: #fffdf7; color: #2b2b2b; resize: vertical; font-family: inherit; }
+
+/* Pracownia — ocena po efekcie */
+.gen-ocena-akcja { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; }
+.gen-ocen-btn { background: var(--moss); color: #fff; border: none; border-radius: 6px; padding: 8px 16px;
+  font-weight: 600; font-size: 13px; cursor: pointer; }
+.gen-ocen-btn:hover { filter: brightness(1.06); }
+.gen-ocena-hint { color: var(--text-muted); font-size: 11.5px; }
+.gen-ocena-status { color: #b9b2a3; font-size: 12.5px; padding: 8px 0; }
+.gen-ocena-naglowek { color: var(--moss); font-weight: 600; font-size: 12.5px; margin-bottom: 6px; }
+.gen-ocena-tresc { background: var(--paper); color: #2b2b2b; border-left: 5px solid var(--moss);
+  padding: 14px 16px; border-radius: 4px; white-space: pre-wrap; font-size: 13px; line-height: 1.55; }
+
+/* Pracownia — dokumentacja NAD kodem (wstawka w komórce zadania) */
+.gen-cozrobilem { margin: 4px 0 14px; padding: 12px 14px; background: var(--paper-2);
+  border-left: 4px solid var(--brass); border-radius: 5px; }
+.gen-cozrobilem-label { font-weight: 700; color: #2b2b2b; font-size: 12.5px; margin-bottom: 4px; }
+.gen-cozrobilem-info { color: var(--text-muted); font-size: 12px; margin: 0 0 8px; }
+
+/* Pracownia — pole NL + hint filtrów */
+.gen-nl { margin: 6px 0 14px; }
+.gen-nl label { display: flex; flex-direction: column; gap: 5px; color: var(--paper); font-size: 12.5px; }
+.gen-nl input { background: #0f1218; color: var(--paper); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px; padding: 8px 11px; font-size: 13px; }
+.gen-nl-hint { color: var(--text-muted); font-size: 11px; margin-top: 3px; display: block; }
+.gen-temat-label input { min-width: 320px; }
+
+/* Pracownia — toolbar akcji generatora */
+.gen-akcje { display: flex; gap: 8px; align-items: center; margin: 2px 0 6px; }
+.gen-czysc { background: transparent; color: var(--paper); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.gen-czysc:hover { background: rgba(255,255,255,0.06); }
+
+/* Pracownia — żarówka (podpowiedź) + ghost-text */
+.gen-zarowka { background: transparent; color: var(--brass); border: 1px solid var(--brass);
+  border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer; margin-left: 8px; }
+.gen-zarowka:hover { background: rgba(201,161,90,0.12); }
+.cm-ghost { opacity: 0.45; font-style: italic; }
+
+/* Pracownia — funkcja Pomóż z kodem (Etap 5) */
+.pomoc-info { color: var(--paper); font-size: 12.5px; opacity: 0.85; margin: 4px 0 12px; }
+.pomoc-kod { width: 100%; box-sizing: border-box; background: #0f1218; color: var(--paper);
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.5; resize: vertical; }
+.pomoc-pytanie-wiersz { display: flex; gap: 8px; margin: 10px 0; }
+.pomoc-pytanie-wiersz input { flex: 1; background: #0f1218; color: var(--paper);
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 9px 11px; font-size: 13px; }
+.pomoc-presety { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.pomoc-preset { background: transparent; color: var(--paper); border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+.pomoc-preset:hover { background: rgba(201,161,90,0.12); border-color: var(--brass); }
+.pomoc-odpowiedz { background: var(--paper); color: #2b2b2b; border-left: 5px solid var(--brass);
+  padding: 16px 18px; border-radius: 4px; white-space: pre-wrap; font-size: 13px; line-height: 1.55; overflow-x: auto; }
+
+/* Pomóż z kodem — wątek rozmowy */
+#pomoc-watek { margin-top: 8px; }
+.pomoc-turn { margin: 10px 0; }
+.pomoc-rola { font-size: 11px; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+.pomoc-user .pomoc-rola { color: var(--brass); }
+.pomoc-assistant .pomoc-rola { color: var(--moss); }
+.pomoc-user .pomoc-tresc { background: #0f1218; color: var(--paper); border-left: 4px solid var(--brass);
+  padding: 10px 14px; border-radius: 4px; white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
+.pomoc-assistant .pomoc-tresc { background: var(--paper); color: #2b2b2b; border-left: 5px solid var(--moss);
+  padding: 14px 16px; border-radius: 4px; white-space: pre-wrap; font-size: 13px; line-height: 1.55; overflow-x: auto; }
+.pomoc-followup { display: flex; gap: 8px; margin: 14px 0; align-items: center; }
+.pomoc-followup input { flex: 1; background: #0f1218; color: var(--paper); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px; padding: 9px 11px; font-size: 13px; }
+
+
+/* ── Wyszukiwarka semantyczna (Pracownia → Szukaj) ── */
+.ws-opis { font-size: 13px; color: #6b6558; margin: 4px 0 10px; line-height: 1.5; }
+.ws-sterowanie { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6b6558; margin: 8px 0; }
+.ws-sterowanie input[type="range"] { flex: 0 0 160px; }
+.ws-status { font-size: 13px; color: #b9b09c; margin: 8px 0; min-height: 18px; }
+.ws-blad { color: #a8442f; }
+.ws-blad code { background: #efe7d6; padding: 1px 5px; border-radius: 4px; }
+#ws-wyniki { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ws-wynik-wrap { border: 0.5px solid #d8cfbf; border-radius: 8px; background: #f7f2e7; overflow: hidden; }
+.ws-wynik-wrap[data-open="1"] { border-color: #c9a15a; }
+.ws-glowa { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; transition: background .12s; }
+.ws-glowa:hover { background: #efe7d6; }
+.ws-chev { flex: 0 0 auto; color: #a8442f; font-size: 12px; width: 12px; text-align: center; }
+.ws-otworz { flex: 0 0 auto; text-decoration: none; color: #185fa5; font-size: 15px; padding: 0 5px; border-radius: 4px; line-height: 1; }
+.ws-otworz:hover { background: #e2ecf5; }
+.ws-body { padding: 10px 12px; border-top: 0.5px solid #d8cfbf; background: #f7f2e7; }
+.ws-tag { flex: 0 0 auto; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  text-transform: uppercase; letter-spacing: .4px; color: #fff; }
+.ws-tag-kompendium { background: #4f7a5c; }
+.ws-tag-leksykon   { background: #1b6fa8; }
+.ws-tag-trik       { background: #a8442f; }
+.ws-tag-analiza    { background: #8a6d1f; }
+.ws-tytul { flex: 1 1 auto; font-size: 14px; }
+.ws-score { flex: 0 0 auto; font-size: 12px; color: #6b6558; font-variant-numeric: tabular-nums; }
+
+/* Czytelność akcentów w rozwiniętych wynikach (komórki mają jasny bursztyn pod ciemne tło). */
+.ws-body .metoda-nazwa { color: #8a6d1f; }
+.ws-body .metoda-opis strong { color: #8a6d1f; }
+.ws-body .tab-porownawcza th { color: #8a6d1f; }
+.ws-body .metoda-regula, .ws-body .metoda-wynik { color: #6b6558; }
+.ws-body .cross-link { color: #6b6558; }
+.ws-body .cross-link a, .ws-body .analiza-xlink { color: #185fa5; }
+.ws-body .koncept-naglowek, .ws-body .metoda-naglowek { color: #2a2a26; }
+
+/* Rozwinięte wyniki są na kremowym tle → wymuś CIEMNY tekst treści komórek
+   (globalny --tekst zostaje JASNY, bo proza Kompendium jest na CIEMNYM tle strony). */
+.ws-body { color: #2a2a26; }
+.ws-body .koncept-intro, .ws-body .metoda-opis, .ws-body .metoda-wynik,
+.ws-body .cell-body, .ws-body p, .ws-body li, .ws-body td { color: #2a2a26; }
+
+/* Historia nauki (ML#2 — Pracownia) */
+.hist-staty { background: var(--surface-1, #efe7d6); border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 13px; color: #2a2a26; line-height: 1.9; }
+.hist-staty span { color: #6b6558; }
+.hist-akcje { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.hist-czysc-btn { background: #a8442f; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+.hist-czysc-btn:hover { filter: brightness(1.1); }
+
+/* Powtórki (ML#2 — Pracownia) */
+#pw-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.pw-item { display: flex; align-items: center; gap: 10px; background: #f7f2e7; border: 0.5px solid #d8cfbf; border-radius: 8px; padding: 8px 12px; }
+.pw-tytul { flex: 1 1 auto; font-size: 14px; color: #2a2a26; }
+.pw-prio { flex: 0 0 auto; font-size: 12px; color: #a8442f; font-variant-numeric: tabular-nums; }
+.pw-akcje { flex: 0 0 auto; display: flex; gap: 6px; }
+.pw-akcje button { border: 0.5px solid #d8cfbf; background: #efe7d6; border-radius: 6px; padding: 4px 9px; font-size: 13px; cursor: pointer; color: #2a2a26; }
+.pw-otworz:hover { border-color: #c9a15a; }
+.pw-umiem:hover { background: #4f7a5c; color: #fff; }
+.pw-nie:hover { background: #a8442f; color: #fff; }
+.pw-item.pw-zrobione { opacity: .45; }
+.pw-item.pw-zrobione .pw-akcje { pointer-events: none; }
+
+/* Auto-autor (Pracownia) */
+.aa-akcje { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+#aa-dopasowania { margin: 6px 0; }
+#aa-dopasowania .pw-item { margin-bottom: 5px; }
+
+/* Nakładka (podgląd wpisu nad bieżącym widokiem) */
+.nk-tlo { position: fixed; inset: 0; background: rgba(20,22,30,.55); z-index: 1000; display: none; }
+.nk-tlo.nk-on { display: block; }
+.nk-panel { position: absolute; top: 0; right: 0; width: min(760px, 94vw); height: 100%; overflow: auto;
+  background: #f7f2e7; color: #2a2a26; box-shadow: -10px 0 30px rgba(0,0,0,.35); padding: 0 20px 30px; }
+.nk-pasek { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; padding: 12px 0; background: #f7f2e7; border-bottom: 0.5px solid #d8cfbf; margin-bottom: 12px; }
+.nk-wroc { background: #a8442f; color: #fff; border: none; border-radius: 7px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.nk-dzial, .nk-szer { background: #efe7d6; color: #2a2a26; border: 0.5px solid #d8cfbf; border-radius: 7px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.nk-dzial:hover, .nk-szer:hover { border-color: #c9a15a; }
+.nk-zrodlo { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #6b6558; margin-bottom: 6px; }
+.nk-h3 { font-size: 16px; margin: 10px 0 6px; color: #2a2a26; }
+.nk-panel, .nk-panel .koncept-intro, .nk-panel .metoda-opis, .nk-panel .cell-body, .nk-panel p, .nk-panel li { color: #2a2a26; }
+.nk-panel .metoda-nazwa, .nk-panel .metoda-opis strong { color: #8a6d1f; }
+/* 3W2 czat 3: nagłówek hasła w nakładce (był kremowy na kremowym = „pusty pasek”) */
+.nk-panel .koncept-naglowek { color: #2a2a26; padding: 4px 0 6px; }
+.nk-panel .cell.koncept { padding: 12px 20px 16px; }   /* 17.12 (Marcin): tekst pojęcia w nakładce przyklejony do lewej krawędzi ramki */
+body.nk-zablokuj { overflow: hidden; }
+
+/* Graf pojęć: skąd ⬆ / do czego ⬇ (w karcie konceptu) */
+.gr-blok { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.gr-sek { flex: 1 1 100%; }
+.gr-toggle { background: #efe7d6; border: 0.5px solid #d8cfbf; border-radius: 7px; padding: 5px 11px; font-size: 13px; color: #2a2a26; cursor: pointer; }
+.gr-toggle:hover { border-color: #c9a15a; }
+.gr-ile { background: #c9a15a; color: #1b1f2a; border-radius: 999px; padding: 0 7px; font-size: 11px; margin-left: 4px; }
+.gr-chev { color: #a8442f; margin-left: 4px; font-size: 11px; }
+.gr-lista { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 4px; }
+.gr-chip { display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: #fff; border: 0.5px solid #d8cfbf;
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; max-width: 320px; font: inherit; }
+.gr-chip:hover { border-color: #c9a15a; background: #fffdf7; }
+.gr-chip-t { font-size: 13px; font-weight: 600; color: #2a2a26; }
+.gr-chip-p { font-size: 11.5px; color: #6b6558; margin-top: 2px; }
+.gr-brak { border-style: dashed; opacity: .75; }
+.gr-brak .gr-chip-p { color: #a8442f; }
+.nk-zamknij { background: #efe7d6; color: #2a2a26; border: 0.5px solid #d8cfbf; border-radius: 7px; padding: 8px 12px; font-size: 13px; cursor: pointer; }
+
+/* Kod w opisach/wynikach metod na KREMOWYM tle (wyniki Szukaj, nakładka) — jasny bursztyn był nieczytelny */
+.ws-body .metoda-opis code, .nk-panel .metoda-opis code,
+.ws-body .metoda-regula code, .nk-panel .metoda-regula code { color: #6f5212; background: #efe7d6; }
+.ws-body .metoda-wynik code, .nk-panel .metoda-wynik code { color: #2f5a36; background: #efe7d6; }
+.nk-panel .metoda-regula, .nk-panel .metoda-wynik { color: #6b6558; }
+.ws-body .analiza-xlink code, .nk-panel .analiza-xlink code { color: inherit; background: transparent; padding: 0; }
+/* Szukaj semantyczny — wpisy czekające na przeliczenie embeddingów */
+.ws-oczekuje { display: block; margin-top: 4px; font-size: 12.5px; color: #d9b96a; }
+.ws-nowy { flex: 0 0 auto; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px dashed #8a6d1f; color: #8a6d1f; }
+/* Mostek Szukaj → Auto-autor */
+.ws-mostek { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; padding: 8px 12px; font-size: 13px; color: #cfc6b0; border: 1px dashed rgba(201,161,90,.45); border-radius: 8px; }
+.ws-mostek.slabe { color: #e8d9b0; border-style: solid; background: rgba(201,161,90,.10); }
+.ws-mostek-btn { padding: 5px 12px; border-radius: 6px; border: 1px solid #4f7a5c; background: #4f7a5c; color: #fff; font-size: 12.5px; cursor: pointer; }
+.ws-mostek-btn:hover { filter: brightness(1.1); }
+.ws-slowo { flex: 0 0 auto; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid #4f7a5c; color: #4f7a5c; }
+
+.nk-panel.nk-szeroki { width: min(1500px, 98vw); }
+.nk-pasek .nk-szer { margin-left: auto; }
+
+/* Auto-autor v2: wybór rodzaju i miejsca */
+.aa-rodzaj { margin: 10px 0; padding: 8px 12px; background: #262b38; border: 1px solid #6b5a33; border-radius: 6px; color: #d8cfbf; font-size: 13px; }
+.aa-rodzaj > span { font-weight: 700; color: #c9a15a; margin-right: 6px; }
+.aa-rodzaj label { margin-right: 12px; cursor: pointer; white-space: nowrap; }
+.aa-gdzie { margin-top: 6px; font-size: 12.5px; color: #b8b0a0; }
+.dopiski-auto { margin-top: 4px; }
+.aa-takze label { margin-right: 12px; cursor: pointer; white-space: nowrap; color: #d8cfbf; }
+.aa-takze i { color: #8f8778; }
+.aa-plan { margin: 10px 0; padding: 8px 12px; background: #262b38; border: 1px solid #6b5a33; border-radius: 6px; color: #d8cfbf; font-size: 13px; }
+.aa-plan-tyt { font-weight: 700; color: #c9a15a; margin-bottom: 6px; }
+.aa-plan-poz { display: block; cursor: pointer; margin: 3px 0; }
+.aa-plan-glowne { cursor: default; }
+.aa-plan-podglad { margin: 2px 0 8px 24px; }
+.aa-plan-podglad summary { cursor: pointer; color: #c9a15a; font-size: 12px; }
+.aa-plan-podglad .cell { margin-top: 6px; }
+.aa-kontrola { margin: 10px 0; padding: 8px 12px; background: #262b38; border: 1px solid #6b5a33; border-radius: 6px; color: #d8cfbf; font-size: 13px; line-height: 1.5; }
+.aa-k-info { margin-top: 6px; color: #9fc49a; font-size: 12.5px; }
+.aa-k-rec { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #4a4f5c; }
+.aa-k-rec .gen-ocen-btn { margin-top: 6px; }
+.aa-akcje button:disabled { opacity: .4; cursor: not-allowed; filter: grayscale(.6); }
+.aa-k-wersje { margin-top: 6px; font-size: 11.5px; color: #8f8778; }
+.aa-popraw-box { margin-top: 8px; }
+.aa-popraw-box textarea { width: 100%; box-sizing: border-box; background: #1b1f2a; color: #d8cfbf; border: 1px solid #4a4f5c; border-radius: 4px; padding: 6px 8px; font: inherit; font-size: 13px; margin-bottom: 6px; }
+.aa-tlo { margin-top: 6px; font-size: 12.5px; color: #9fc49a; }
+.pocz-lista { margin: 8px 0 14px; color: #b9b09e; font-size: 14px; }
+.pocz-poz { display: flex; gap: 6px; margin-bottom: 6px; }
+.pocz-otworz { flex: 1 1 auto; text-align: left; background: #262b38; color: #d8cfbf; border: 1px solid #4a4f5c; border-left: 4px solid #8f8778; border-radius: 5px; padding: 8px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+.pocz-otworz:hover { border-color: #c9a15a; }
+.pocz-rodzaj { color: #8f8778; font-size: 12px; margin-left: 6px; }
+.pocz-stan { float: right; font-size: 13px; }
+.pocz-gotowy .pocz-otworz { border-left-color: #4f7a5c; } .pocz-gotowy .pocz-stan { color: #9fc49a; }
+.pocz-uwagi .pocz-otworz, .pocz-blad .pocz-otworz { border-left-color: #a8442f; } .pocz-uwagi .pocz-stan, .pocz-blad .pocz-stan { color: #e0937f; }
+.pocz-recenzja .pocz-stan, .pocz-poprawianie .pocz-stan, .pocz-poprawiony .pocz-stan { color: #c9a15a; }
+.pocz-usun { background: transparent; color: #8f8778; border: 1px solid #4a4f5c; border-radius: 5px; padding: 0 10px; cursor: pointer; }
+.pocz-usun:hover { color: #e0937f; border-color: #a8442f; }
+.pr-pocz-licznik { font-size: 12px; color: #c9a15a; }
+.pocz-podglad { background: #262b38; color: #c9a15a; border: 1px solid #4a4f5c; border-radius: 5px; padding: 0 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+.pocz-podglad:hover { border-color: #c9a15a; }
+.aa-u-ok { color: #4f7a5c; font-size: 12px; white-space: nowrap; }
+.aa-u-obalone { margin-top: 6px; color: #8f8778; font-size: 12.5px; }
+.aud-zakres { margin: 6px 0 10px; color: #d8cfbf; font-size: 14px; }
+.aud-zakres label { margin-right: 14px; cursor: pointer; }
+.aud-filtry { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.aud-sum { color: #b9b09e; font-size: 13px; margin-right: 6px; width: 100%; }
+.aud-chip { background: #262b38; color: #d8cfbf; border: 1px solid #4a4f5c; border-radius: 14px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: 12.5px; }
+.aud-chip.on { border-color: #c9a15a; color: #c9a15a; }
+.aud-poz { background: #262b38; border: 1px solid #4a4f5c; border-left: 4px solid #8f8778; border-radius: 5px; margin-bottom: 5px; padding: 6px 10px; color: #d8cfbf; font-size: 13.5px; }
+.aud-blad, .aud-siec { border-left-color: #a8442f; } .aud-zalezy { border-left-color: #4a7a96; } .aud-wynik, .aud-ostrz { border-left-color: #c9a15a; }
+.aud-poz summary { cursor: pointer; }
+.aud-tab { color: #8f8778; font-size: 11.5px; margin: 0 6px; }
+.aud-krotko { color: #b9b09e; font-size: 12.5px; }
+.aud-poz pre { background: #12151d; color: #cdd6c4; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; }
+.aud-por { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+@media (max-width: 900px) { .aud-por { grid-template-columns: 1fr; } }
+.aud-dec { margin: 4px 0 10px; }
+.aud-decyzja { margin-top: 6px; font-size: 12.5px; color: #d8cfbf; }
+.aud-decyzja label { margin-right: 12px; cursor: pointer; }
+.gen-ocen-btn:disabled, .pw-otworz:disabled, .hist-czysc-btn:disabled { opacity: .4; cursor: not-allowed; filter: grayscale(.6); }
+.kmp-lista { margin: 10px 0; }
+.kmp-poz { display: flex; gap: 12px; background: #262b38; border: 1px solid #4a4f5c; border-left: 4px solid #8f8778; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; color: #d8cfbf; font-size: 14px; }
+.kmp-stan { font-size: 20px; width: 24px; text-align: center; }
+.kmp-ok { border-left-color: #4f7a5c; } .kmp-ok .kmp-stan { color: #9fc49a; }
+.kmp-brak { border-left-color: #a8442f; } .kmp-brak .kmp-stan { color: #e0937f; }
+.kmp-opcj { border-left-color: #c9a15a; } .kmp-opcj .kmp-stan { color: #c9a15a; }
+.kmp-daje { color: #8f8778; font-size: 12.5px; margin-top: 2px; }
+.kmp-info { color: #b9b09e; font-size: 12.5px; margin-top: 4px; }
+.kmp-napraw { margin-top: 6px; font-size: 13px; color: #d8cfbf; background: #1b1f2a; border-radius: 4px; padding: 6px 8px; }
+.kmp-napraw a { color: #c9a15a; }
+.gen-uzyj { margin: 2px 0 10px; font-size: 13.5px; color: #4a4f5c; }
+.gen-narz { display: inline-block; background: #efe7d6; border: 1px solid #c9a15a; color: #2a2a26; border-radius: 10px; padding: 1px 9px; margin-right: 4px; font-size: 12.5px; font-family: 'JetBrains Mono', monospace; }
+.spr { margin: 8px 0; padding: 10px 14px; border-radius: 6px; font-size: 14px; line-height: 1.5; background: #f7f2e7; color: #2a2a26; border-left: 5px solid #8f8778; }
+.spr ul { margin: 6px 0 0 18px; padding: 0; }
+.spr pre { background: #12151d; color: #cdd6c4; padding: 8px; border-radius: 4px; white-space: pre-wrap; font-size: 12.5px; }
+.spr-ok { border-left-color: #4f7a5c; } .spr-prawie { border-left-color: #c9a15a; } .spr-zle { border-left-color: #a8442f; } .spr-info { border-left-color: #4a7a96; }
+
+/* ===== Raport i moje dane (raport.js) + opinia pod zadaniem ===== */
+.rap-intro { background: var(--paper); color: var(--text-dark); border-left: 5px solid var(--moss); padding: 12px 16px; border-radius: 4px; line-height: 1.55; margin-bottom: 14px; }
+.rap-dwie { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+@media (max-width: 800px) { .rap-dwie { grid-template-columns: 1fr; } }
+.rap-kol { background: var(--paper); color: var(--text-dark); border-radius: 4px; padding: 10px 14px; font-size: 13.5px; line-height: 1.5; }
+.rap-kol h4, .rap-sek h4 { margin: 2px 0 6px; font-family: 'Fraunces', serif; color: var(--ink); }
+.rap-kol ul { margin: 0; padding-left: 18px; }
+.rap-mini { color: #b9b3a6; font-size: 12.5px; margin: 6px 0; }
+.rap-kol .rap-mini { color: var(--text-muted); }
+.rap-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--ink-2); padding: 10px 14px; border-radius: 6px; color: var(--paper); font-size: 13.5px; }
+.rap-sw { font-weight: 600; cursor: pointer; }
+.rap-licz { color: #cfc8b8; }
+.rap-h { font-family: 'Fraunces', serif; color: var(--paper); margin: 22px 0 8px; }
+.rap-form { display: flex; flex-direction: column; gap: 10px; color: var(--paper); font-size: 13.5px; }
+.rap-form input[type=text], .rap-form textarea { display: block; width: 100%; max-width: 640px; margin-top: 4px; padding: 7px 10px; background: #0f1218; color: var(--paper); border: 1px solid rgba(255,255,255,0.18); border-radius: 5px; font: inherit; }
+.rap-czesci label { margin-right: 12px; white-space: nowrap; cursor: pointer; }
+.rap-sek { background: var(--paper); color: var(--text-dark); border-radius: 4px; padding: 10px 14px; margin: 10px 0; overflow-x: auto; }
+.rap-tab { border-collapse: collapse; width: 100%; font-size: 13px; }
+.rap-tab th, .rap-tab td { border-bottom: 1px solid #ddd3bf; padding: 5px 8px; text-align: left; vertical-align: top; }
+.rap-tab th { background: var(--paper-2); font-weight: 600; }
+.rap-tab small { color: var(--text-muted); }
+.rap-x { background: none; border: 1px solid #c9bfa9; color: var(--rust); border-radius: 4px; cursor: pointer; padding: 0 6px; }
+.rap-x:hover { background: var(--rust); color: #fff; }
+.rap-pusto { color: var(--text-muted); font-style: italic; padding: 4px 0; }
+.rap-uw { margin-top: 8px; font-size: 13.5px; }
+.rap-surowy { margin: 10px 0; color: var(--paper); }
+.rap-surowy summary, .rap-prow summary { cursor: pointer; color: var(--brass); }
+.rap-surowy pre { background: #0f1218; color: #d8d2c4; padding: 10px; border-radius: 5px; max-height: 360px; overflow: auto; font-size: 12px; }
+.rap-akcje { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 24px; }
+.rap-akcje .rap-mini { color: #d9e8d4; }
+.rap-prow { margin: 18px 0; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.2); color: var(--paper); }
+.rap-prow input[type=file] { margin: 8px 0; color: var(--paper); }
+.op-box { margin: 12px 0 4px; padding: 10px 12px; background: var(--paper-2); color: var(--text-dark); border-radius: 6px; font-size: 13.5px; }
+.op-pyt { margin-right: 10px; font-weight: 600; }
+.op-btn { font-size: 18px; background: #fff; border: 1px solid #cfc4ad; border-radius: 6px; padding: 2px 10px; margin-right: 6px; cursor: pointer; }
+.op-btn.op-wybrana { background: var(--brass); border-color: var(--brass); }
+.op-szybkie { margin-left: 6px; }
+.op-tag { background: #fff; border: 1px solid #cfc4ad; border-radius: 12px; padding: 2px 10px; margin: 2px 4px 2px 0; font-size: 12.5px; cursor: pointer; }
+.op-kom textarea { display: block; width: 100%; margin: 8px 0 6px; padding: 6px 8px; font: inherit; border: 1px solid #cfc4ad; border-radius: 5px; }
+.op-zapisz { background: var(--moss); color: #fff; border: none; border-radius: 5px; padding: 5px 12px; cursor: pointer; }
+.op-ok { margin-left: 10px; color: var(--moss); font-size: 12.5px; }
+/* Auto-autor: ⇧ Podnieś istniejący wpis do standardu (8.10) + uwagi odznaczonych miejsc */
+.aa-podnies { margin: 14px 0 10px; padding: 8px 12px; background: #262b38; border: 1px solid #6b5a33; border-radius: 6px; color: #d8cfbf; font-size: 13px; }
+.aa-podnies-pola { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.aa-podnies-pola select, .aa-podnies-pola input { background: #1b1f2a; color: #d8cfbf; border: 1px solid #4a4f5c; border-radius: 4px; padding: 6px 8px; font: inherit; font-size: 13px; }
+.aa-podnies-pola input { flex: 1; min-width: 180px; }
+.aa-pod-lista { margin-top: 6px; }
+.aa-pod-lista .pw-item { margin-bottom: 5px; }
+.aa-pod-lista code { font-size: 11.5px; color: #8f8778; margin-left: 6px; }
+.aa-pod-btn, .aa-pod-traf { margin-left: auto; font-size: 12px; padding: 2px 8px; white-space: nowrap; flex: 0 0 auto; }
+.aa-podnies-propozycja { margin-top: 8px; padding: 6px 8px; border: 1px dashed #c9a15a; border-radius: 4px; }
+.aa-podnies-propozycja .gen-ocen-btn { margin-left: 6px; }
+.aa-u-pominiete { margin-top: 6px; color: #8f8778; font-size: 12.5px; }
+
+/* Auto-autor 9.10: jedno pole + „Przygotuj”, podsumowanie „Proponuję”, ręczne opcje schowane w „Zaawansowane” */
+.aa-pole-glowne { display: flex; gap: 8px; align-items: stretch; }
+.aa-pole-glowne input { flex: 1; min-width: 0; }
+.aa-pole-glowne .gen-ocen-btn { flex: 0 0 auto; margin: 0; }
+.aa-podsum { margin: 10px 0; padding: 10px 14px; background: #262b38; border: 1px solid #c9a15a; border-left-width: 4px; border-radius: 6px; color: #d8cfbf; font-size: 13.5px; line-height: 1.5; }
+.aa-podsum-tyt { font-weight: 700; color: #c9a15a; margin-bottom: 4px; font-size: 14px; }
+.aa-podsum-runda { font-weight: 400; color: #9fc49a; font-size: 12.5px; }
+.aa-podsum-lista { list-style: none; margin: 0; padding: 0; }
+.aa-podsum-lista > li { margin: 3px 0; }
+.aa-podsum-lista label { cursor: pointer; }
+.aa-podsum-glowne label { cursor: default; font-weight: 600; }
+.aa-podsum-szcz { color: #8f8778; font-size: 12px; }
+.aa-podsum .aa-plan-podglad { margin-left: 24px; }
+.aa-zaawansowane { margin: 8px 0; font-size: 13px; color: #b8b0a0; }
+.aa-zaawansowane > summary { cursor: pointer; color: #8f8778; font-size: 12.5px; }
+.aa-zaawansowane[open] > summary { color: #c9a15a; margin-bottom: 6px; }
+.aa-zaaw-blok { margin: 8px 0; padding: 8px 12px; background: #262b38; border: 1px solid #4a4f5c; border-radius: 6px; color: #d8cfbf; }
+.aa-zaaw-blok .aa-rodzaj { margin: 0 0 6px; padding: 0; background: none; border: 0; }
+.aa-zaaw-blok.aa-podnies { margin: 8px 0; border-color: #4a4f5c; }
+.aa-krok { color: #b8b0a0; }
+details.rap-sek > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.rap-sek > summary::-webkit-details-marker { display: none; }
+details.rap-sek > summary::before { content: '▸'; color: var(--brass); font-size: 14px; }
+details.rap-sek[open] > summary::before { content: '▾'; }
+details.rap-sek > summary h4 { margin: 0; }
+details.rap-sek[open] > summary { margin-bottom: 8px; }
+.rap-ile { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted); font-weight: 400; }
+
+/* Pracownia → „📈 Stan standardu” (js/stan.js) */
+.st-suma { background: var(--ink-2); border-radius: 6px; padding: 12px 16px; margin: 0 0 14px; color: var(--paper); }
+.st-duza { font-size: 15px; } .st-duza b { font-family: 'Fraunces', serif; font-size: 30px; color: #fff; }
+.st-duza span { margin-left: 10px; color: #cfc8b8; font-size: 13.5px; }
+.st-duza-pas .st-pasek { height: 14px; margin: 8px 0; width: 100%; }
+.st-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: #cfc8b8; }
+.st-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.st-pasek { display: inline-flex; height: 9px; width: 100px; background: #d9cfba; border-radius: 5px; overflow: hidden; vertical-align: middle; }
+.st-seg { display: block; height: 100%; }
+.st-a { background: #2f6b45; } .st-b { background: #4f8f62; } .st-c { background: #86b98f; } .st-s { background: var(--blue); }
+.st-p { background: var(--brass); } .st-leg .st-r { background: #d9cfba; }
+.st-tabela { background: var(--paper); color: var(--text-dark); border-radius: 4px; padding: 6px 10px; font-size: 13.5px; }
+.st-wiersz { display: grid; grid-template-columns: minmax(160px, 1fr) 56px 130px 120px 150px; gap: 8px; align-items: center; padding: 6px 4px; cursor: pointer; list-style: none; }
+.st-wiersz::-webkit-details-marker { display: none; }
+.st-nag { cursor: default; font-size: 12px; color: var(--text-muted); border-bottom: 2px solid #ddd3bf; text-transform: uppercase; letter-spacing: 0.03em; }
+.st-gr { border-bottom: 1px solid #ddd3bf; }
+.st-gr-wiersz .st-nazwa { font-weight: 700; color: var(--ink); }
+.st-gr-wiersz .st-nazwa::before, .st-cz > summary .st-nazwa::before { content: '▸ '; color: var(--brass); }
+.st-gr[open] > summary .st-nazwa::before, .st-cz[open] > summary .st-nazwa::before { content: '▾ '; }
+.st-czesci { padding: 0 0 6px 16px; }
+.st-cz > summary { padding: 4px; font-size: 13px; }
+.st-cz > summary:hover, .st-gr > summary:hover { background: rgba(201,161,90,0.12); }
+.st-zakl { font-size: 10.5px; color: var(--text-muted); border: 1px solid #cfc4ad; border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+.st-l { text-align: right; font-variant-numeric: tabular-nums; } .st-l small { color: var(--text-muted); font-size: 11px; }
+.st-ok { color: var(--moss); font-weight: 600; }
+.st-pas { display: flex; align-items: center; gap: 6px; } .st-pas b { font-size: 12px; min-width: 34px; text-align: right; }
+.st-lista { margin: 2px 0 8px; padding-left: 22px; max-height: 340px; overflow-y: auto; font-size: 12.5px; line-height: 1.7; }
+.st-lista code { font-size: 11px; color: var(--text-muted); }
+.st-wpis { background: none; border: none; padding: 0; color: var(--blue); cursor: pointer; font: inherit; text-decoration: underline dotted; }
+.st-wpis:hover { color: var(--rust); }
+.st-tag { font-size: 11px; color: var(--text-muted); } .st-tag-p { color: #8a6a24; font-weight: 600; } .st-tag-b { color: var(--rust); }
+.st-pusto { color: var(--moss); font-size: 12.5px; padding: 2px 4px 8px 22px; }
+@media (max-width: 760px) { .st-wiersz { grid-template-columns: 1fr 50px 90px 80px; } .st-pas { display: none; } }
+
+/* Pracownia — 📊 Kreator wykresu (js/kreator-wykresu.js) */
+.kw-intro { color: #c9c2b3; font-size: 13.5px; line-height: 1.55; margin: -6px 0 16px; max-width: 760px; }
+.kw-uklad { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.kw-lewa, .kw-prawa { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.kw-krok { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; padding: 12px 14px; }
+.kw-krok h4, .kw-krok-tyt { margin: 0 0 10px; font-family: 'Fraunces', serif; font-size: 15px; font-weight: 600; color: var(--paper); display: flex; align-items: center; gap: 8px; }
+.kw-nr { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--brass); color: var(--ink); font: 700 12px 'JetBrains Mono', monospace; flex: none; }
+.kw-sel, .kw-in { background: #0f1218; color: var(--paper); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px;
+  padding: 7px 9px; font-size: 13px; width: 100%; box-sizing: border-box; min-width: 0; }
+.kw-sel:focus, .kw-in:focus, .kw-csv:focus { outline: none; border-color: var(--brass); }
+.kw-mini { color: #9a9484; font-size: 12px; margin: 8px 0 4px; line-height: 1.45; }
+.kw-mini code, .kw-czytaj code { color: #d8c7a6; }
+.kw-kolumny { display: flex; flex-wrap: wrap; gap: 5px; max-height: 150px; overflow-y: auto; margin-top: 4px; padding-right: 2px; }
+.kw-kol { font: 11.5px 'JetBrains Mono', monospace; color: var(--paper); border-radius: 12px; padding: 2px 8px;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); white-space: nowrap; }
+.kw-kol i { font-style: normal; color: #9a9484; }
+.kw-kol-liczbowa { border-color: rgba(74,122,150,0.7); }
+.kw-kol-kategoryczna { border-color: rgba(201,161,90,0.7); }
+.kw-kol-data { border-color: rgba(79,122,92,0.9); }
+.kw-kol-tekst { opacity: 0.55; border-style: dashed; }
+.kw-legenda { color: #7d776a; font-size: 11px; margin-top: 6px; }
+.kw-wklej { margin-top: 8px; }
+.kw-csv { width: 100%; box-sizing: border-box; min-height: 110px; background: #0f1218; color: var(--paper); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px; padding: 8px; font: 12px 'JetBrains Mono', monospace; resize: vertical; margin-bottom: 6px; }
+.kw-blad { color: #f0a493; font-size: 12.5px; margin-top: 8px; }
+.kw-pytania { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.kw-pyt, .kw-typ { text-align: left; background: transparent; color: var(--paper); border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 7px; padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; }
+.kw-pyt b, .kw-typ b { font-size: 13px; font-weight: 600; }
+.kw-pyt span, .kw-typ span { font-size: 11.5px; color: #a9a293; line-height: 1.35; }
+.kw-pyt .kw-ik { font-size: 16px; color: inherit; }
+.kw-pyt:hover, .kw-typ:hover { background: rgba(201,161,90,0.10); }
+.kw-pyt.on, .kw-typ.on { background: rgba(201,161,90,0.18); border-color: var(--brass); }
+.kw-pyt.on span, .kw-typ.on span { color: #e3d8c2; }
+.kw-typy { display: flex; flex-direction: column; gap: 6px; }
+.kw-typ b { font-family: 'JetBrains Mono', monospace; color: #e8cf98; }
+.kw-pole { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+.kw-pole > span { font-size: 12px; color: #c9c2b3; }
+.kw-heat { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 10px; }
+.kw-heat label, .kw-chk { font-size: 12.5px; color: var(--paper); display: flex; align-items: center; gap: 6px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.kw-niepas { margin-top: 8px; color: #c9a15a; font-size: 12px; }
+.kw-niepas summary { cursor: pointer; margin-bottom: 4px; }
+.kw-dodatki > summary { list-style: none; cursor: pointer; }
+.kw-dodatki > summary::-webkit-details-marker { display: none; }
+.kw-dodatki > summary h4::after { content: '▾'; color: #9a9484; font-size: 12px; margin-left: auto; }
+.kw-dodatki:not([open]) > summary h4 { margin-bottom: 0; }
+.kw-dodatki:not([open]) > summary h4::after { content: '▸'; }
+.kw-dod-siatka { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.kw-dod-siatka .kw-pole:first-child { grid-column: 1 / -1; }
+.kw-chki { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.kw-ostrzezenia { display: flex; flex-direction: column; gap: 6px; }
+.kw-ostrzezenia:empty { display: none; }
+.kw-ostrz { display: flex; gap: 8px; align-items: flex-start; padding: 9px 12px; border-radius: 6px; font-size: 13px; line-height: 1.5; color: #2a2a26; }
+.kw-ostrz-ik { flex: none; font-size: 15px; line-height: 1.3; }
+.kw-zle { background: #f6e3dc; border-left: 4px solid var(--rust); }
+.kw-rada { background: var(--paper); border-left: 4px solid var(--brass); }
+.kw-akcja { background: transparent; border: 1px solid currentColor; color: #7a3424; border-radius: 12px; padding: 1px 9px; margin: 2px 4px 0 0;
+  font-size: 12px; cursor: pointer; white-space: nowrap; }
+.kw-rada .kw-akcja { color: #7a5b22; }
+.kw-akcja:hover { background: rgba(0,0,0,0.06); }
+.kw-kod-pasek { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.kw-kod-pasek .kw-krok-tyt { margin: 0; }
+.kw-tryb { font-size: 11.5px; color: #9a9484; flex: 1 1 160px; }
+.kw-tryb.kw-tryb-reczny { color: #e8cf98; }
+.kw-przyciski { display: flex; flex-wrap: wrap; gap: 6px; }
+.kw-btn { background: transparent; color: var(--paper); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; }
+.kw-btn:hover { border-color: var(--brass); }
+.kw-btn-run { background: var(--brass); color: var(--ink); border-color: var(--brass); font-weight: 600; }
+.kw-btn[hidden] { display: none; }
+.kw-kod { border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; }
+.kw-kod.kw-kod-reczny { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass); }
+.kw-kod .CodeMirror { height: auto; font-size: 12.5px; }
+.kw-kod textarea { width: 100%; min-height: 200px; box-sizing: border-box; background: #272822; color: #f8f8f2; font: 12.5px 'JetBrains Mono', monospace; border: 0; }
+.kw-wynik-wrap .output { border-radius: 6px; min-height: 60px; }
+.kw-wynik-wrap .output i { color: #9a9484; }
+.kw-czytaj { background: var(--paper); color: #2a2a26; border-left: 4px solid var(--moss); border-radius: 6px; padding: 10px 14px; font-size: 13.5px; line-height: 1.55; }
+.kw-czytaj .analiza-xlinki { margin-top: 6px; }
+@media (min-width: 1300px) {
+  .kw-uklad { margin-left: -150px; margin-right: -150px; grid-template-columns: 380px minmax(0, 1fr); }
+}
+@media (max-width: 1299px) {
+  .kw-uklad { grid-template-columns: minmax(0, 1fr); }
+
+}
+@media (max-width: 480px) {
+  .kw-pytania, .kw-dod-siatka { grid-template-columns: minmax(0, 1fr); }
+}
+/* Pula zadań (tryb Bez AI): podpowiedź zwinięta, link do hasła, dopisek pod „Ma wyjść” */
+.pz-podp { margin: 8px 0; border: 1px dashed #c9a15a; border-radius: 8px; padding: 4px 10px; background: rgba(201,161,90,.07); }
+.pz-podp > summary { cursor: pointer; font-weight: 600; color: #6b5323; }
+.pz-podp > p { margin: 6px 0 4px; }
+.pz-kompendium { font-size: 13.5px; margin: 6px 0 10px; }
+.pz-dopisek { margin-top: -4px; font-size: 13.5px; color: #4a4f5c; }
+
+/* 23.10: rozwinięty wynik Szukaj — pełna szerokość, bez powtórzonego nagłówka */
+.ws-body .ws-pierwsza { margin: 0; padding: 0; border: none; background: transparent; box-shadow: none; }
+.ws-body .ws-pierwsza > .metoda-przyklad { display: block; width: 100%; max-width: none; margin: 0; padding: 0; }
+.ws-body .ws-regula { font-weight: 600; color: #2a2a26; margin: 0 0 8px; }
+.ws-otworz-haslo { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.ws-otworz-haslo button { font: inherit; font-size: 13px; background: #c9a15a; color: #1b1f2a; border: none; border-radius: 6px; padding: 5px 12px; cursor: pointer; font-weight: 600; }
+.ws-otworz-haslo button:hover { background: #d8b26a; }
+.ws-glowa .ws-tytul { min-width: 0; overflow-wrap: anywhere; }
+
+/* 3Z — nowy układ zadania + stopnie pomocy */
+.zad3z .zad-sytuacja p { margin: 6px 0; }
+.zad3z .zad-dane, .zad3z .zad-odp { margin: 6px 0; font-size: 14px; }
+.zad3z .zad-stopien { font-weight: 600; }
+.zad-wydruk { margin: 6px 0 10px; font-size: 13.5px; }
+.zad-wydruk > summary { cursor: pointer; color: #6b5323; }
+.zad-wiecej { margin-left: 6px; }
+.zad-pomoc-lista { margin: 6px 0; }
+.zad-pomoc { margin: 6px 0; border: 1px dashed #c9a15a; border-radius: 8px; padding: 4px 10px; background: rgba(201,161,90,.07); }
+.zad-pomoc > summary { cursor: pointer; font-weight: 600; color: #6b5323; }
+.zad-pomoc pre { background: #12151d; color: #cdd6c4; padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; font-size: 13px; }
+.zad-wstaw { margin: 2px 0 6px; }
+.zad-wniosek { margin: 10px 0 4px; }
+.zad-wniosek textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid #c9b98f; background: #fffdf7; color: #1b1f2a; }
+.zad-wniosek-wz { margin: 8px 0; color: #2a2a26; }
+.zad-wniosek-kontrola { margin: -4px 0 8px; font-size: 13px; color: #6b6656; }
+.zad-wniosek-kontrola.zwk-ok { color: #3f6b35; }
+.zad-wniosek-kontrola.zwk-poprawiony { color: #7a5a12; }
+.zad-wniosek-kontrola.zwk-uwaga { color: #8a3b2a; }
+.zad-stopnie { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 6px; }
+.zad-stopnie-lab { font-weight: 600; color: #6b5323; margin-right: 2px; }
+.zad-st { border: 1px solid #c9a15a; background: #fffdf7; color: #2a2a26; border-radius: 14px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+.zad-st.active { background: #c9a15a; color: #1b1f2a; font-weight: 600; }
+.zad-wczytany { margin: 6px 0 4px; font-size: 13px; color: #6b5a2e; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.zad-wczytany .zad-od-nowa { border: 1px solid #c9a15a; background: #fffdf7; color: #2a2a26; border-radius: 14px; padding: 3px 10px; font-size: 13px; cursor: pointer; min-height: 30px; }
+
+/* 3Z czat 3: zadanie „na liczbach / na kartce” */
+.zad-kartka .kt-cel { background: #efe7d6; border-left: 4px solid #c9a15a; padding: 6px 12px; margin: 10px 0; border-radius: 4px; color: #1b1f2a; }
+.zad-kartka .kt-cel p { margin: 5px 0; }
+.kt-tabela { border-collapse: collapse; margin: 10px 0 2px; font-size: 14px; color: #1b1f2a; }
+.kt-tabela th, .kt-tabela td { border: 1px solid #c9b98f; padding: 4px 12px; text-align: right; }
+.kt-tabela th { background: #efe7d6; }
+.kt-tabela td:first-child, .kt-tabela th:first-child { text-align: center; }
+.kt-podpis { font-size: 12px; color: #6b6558; margin-bottom: 8px; }
+.kt-krok { border: 1px solid #ddd0b0; border-radius: 6px; padding: 6px 12px 10px; margin: 12px 0; background: #fffdf7; }
+.kt-krok h4 { margin: 6px 0; color: #1b1f2a; }
+.kt-opis ol { margin: 4px 0 8px; padding-left: 22px; }
+.kt-opis li { margin: 2px 0; }
+.kt-linia { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 5px 0; font-size: 15px; }
+.kt-dz { font-family: ui-monospace, Menlo, Consolas, monospace; min-width: 230px; text-align: right; color: #1b1f2a; }
+.kt-pole { width: 80px; padding: 3px 6px; font: inherit; font-family: ui-monospace, Menlo, Consolas, monospace; border: 1px solid #c9b98f; border-radius: 4px; background: #fff; color: #1b1f2a; }
+.kt-linia.kt-ok .kt-pole { border-color: #4f7a5c; background: #eaf3ec; }
+.kt-linia.kt-zle .kt-pole { border-color: #a8442f; background: #fbebe7; }
+.kt-znak { min-width: 18px; font-weight: bold; }
+.kt-ok .kt-znak { color: #4f7a5c; }
+.kt-zle .kt-znak { color: #a8442f; }
+.kt-skad { font-size: 13px; color: #6b6558; }
+.kt-znaczy { margin-top: 8px; padding: 6px 10px; background: #eaf3ec; border-left: 3px solid #4f7a5c; border-radius: 4px; color: #1b1f2a; }
+.kt-akcje { margin: 10px 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.kt-sprawdz, .kt-pokaz { padding: 6px 12px; border-radius: 6px; border: 1px solid #4f7a5c; background: #4f7a5c; color: #fff; cursor: pointer; font: inherit; }
+.kt-pokaz { background: transparent; color: #6b6558; border-color: #c9b98f; }
+.kt-licznik { color: #2a2a26; font-size: 14px; }
+.kt-wniosek { margin: 10px 0; padding: 8px 12px; background: #efe7d6; border-left: 4px solid #4f7a5c; border-radius: 4px; color: #1b1f2a; }
+.kt-wniosek p { margin: 6px 0; }
+.kt-kod-info { color: #2a2a26; }
+.zad-kartka-dodatek { margin: 10px 0; border: 1px dashed #c9a15a; border-radius: 6px; padding: 4px 12px; background: #fbf7ee; }
+.zad-kartka-dodatek > summary { cursor: pointer; font-weight: 600; color: #1b1f2a; padding: 4px 0; }
+.zad-kartka-dodatek[open] > summary { margin-bottom: 4px; }
+@media (max-width: 700px) { .kt-dz { min-width: 0; text-align: left; } }
+
+/* 14.11 — wspólny silnik wyszukiwania: rodzaj wpisu, fragment, „Czy chodziło Ci o…”, grupy „wszystkie sposoby”, lista zapytań */
+/* karty wyników (kremowe) */
+.ws-glowa { flex-wrap: wrap; }
+.ws-rodzaj { flex: 0 0 auto; font-size: 11px; color: #6b6558; border: 1px solid #d8cfbf; border-radius: 999px; padding: 1px 7px; }
+.ws-zw { flex: 0 0 auto; font-size: 11px; color: #2f5a36; border: 1px solid #4f7a5c; border-radius: 999px; padding: 1px 7px; }
+.ws-tytul mark, .ws-frag mark { background: rgba(201,161,90,.38); color: inherit; border-radius: 2px; padding: 0 1px; }
+.ws-frag { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: #6b6558; }
+/* teksty na ciemnym tle Pracowni */
+.ws-grupa { margin: 12px 0 2px; font-size: 13px; font-weight: 700; color: #c9a15a; letter-spacing: .02em; }
+.ws-tylko-slowa { color: #e8d9b0; }
+.ws-tryb { color: #9cc7a6; }
+.ws-poprawka { margin-top: 4px; color: #e8d9b0; }
+.ws-poprawka a { color: #8fc1ff; font-weight: 600; }
+.ws-status code { background: rgba(255,255,255,.08); color: #e8d9b0; padding: 0 4px; border-radius: 3px; }
+.ws-log { margin-top: 18px; font-size: 13px; color: #b9b09c; }
+.ws-log summary { cursor: pointer; }
+.ws-log ol { margin: 6px 0 8px 18px; color: #e8e0cc; }
+.ws-log-ile { color: #c9a15a; font-size: 12px; }
+.ws-log-opis { margin: 6px 0; }
+.ws-log button { padding: 3px 10px; border-radius: 6px; border: 1px solid #c9a15a; background: #efe7d6; color: #2a2a26; cursor: pointer; }
+
+/* Pracownia → Szukaj: wariant A (14.11) — 2 linijki na wynik: [TAG] tytuł · rodzaj · 🧪 … % ↗ / jedna linia fragmentu „…” */
+#ws-wyniki { gap: 4px; }
+.ws-glowa { display: block; padding: 5px 10px; flex-wrap: nowrap; }
+.ws-linia1 { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.ws-glowa .ws-tytul { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; font-size: 14px; }
+.ws-linia1 .ws-rodzaj, .ws-linia1 .ws-zw { border: none; padding: 0; font-size: 12px; }
+.ws-kropka { flex: 0 0 auto; color: #a39b8a; }
+.ws-linia1 .ws-score { margin-left: auto; padding-left: 8px; }
+.ws-glowa .ws-frag { display: block; margin: 1px 0 0 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+/* 14.11: podświetlenia spokojniej — w tytule pogrubienie bez tła, we fragmencie bez wyróżnienia */
+.ws-tytul mark { background: none; color: inherit; font-weight: 700; padding: 0; }
+.ws-frag mark { background: none; color: inherit; font-weight: inherit; padding: 0; }
+.ws-dzieci-opis { font-size: 12px; color: #6b6558; margin: 2px 0 4px; }
+.ws-dzieci { margin: 0; padding-left: 18px; columns: 2; column-gap: 24px; font-size: 13px; line-height: 1.6; }
+.ws-dzieci a { color: #185fa5; text-decoration: none; }
+.ws-dzieci a:hover { text-decoration: underline; }
+.ws-dzieci .ws-dz-grupa { list-style: none; margin-left: -18px; font-weight: 700; color: #2d3345; break-after: avoid; }
+.ws-dzieci .ws-dz-grupa a { color: #2d3345; }
+
+/* 14.11 (czat 3) — wyszukiwarka ZAWSZE widoczna w górnym pasku (zastępuje pływający widget w prawym dolnym rogu) */
+#pasek-szukaj { position: relative; margin-left: auto; flex: 0 1 440px; min-width: 220px; display: flex; align-items: center;
+  background: #0f1218; border: 1px solid rgba(201,161,90,.55); border-radius: 999px; padding: 0 10px 0 12px; height: 36px;
+  transition: flex-basis .18s ease, border-color .15s, box-shadow .15s; }
+#pasek-szukaj:focus-within { flex-basis: 600px; border-color: #c9a15a; box-shadow: 0 0 0 3px rgba(201,161,90,.18); }
+#pasek-szukaj .ps-lupa { font-size: 14px; opacity: .85; margin-right: 6px; }
+#ps-input { flex: 1 1 auto; min-width: 0; background: transparent; border: none; outline: none; color: var(--paper);
+  font-family: 'JetBrains Mono', monospace; font-size: 13.5px; height: 100%; }
+#ps-input::placeholder { color: #8a8372; }
+#pasek-szukaj .ps-skrot { flex: 0 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #b8b2a0;
+  border: 1px solid rgba(201,161,90,.4); border-radius: 4px; padding: 0 6px; line-height: 18px; margin-left: 6px; }
+#pasek-szukaj:focus-within .ps-skrot { display: none; }
+#ps-wyniki { position: absolute; top: 44px; right: 0; width: min(680px, 92vw); max-height: 72vh; overflow-y: auto;
+  background: #f7f2e7; border: 1px solid #c9a15a; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  font-family: 'JetBrains Mono', monospace; color: #2a2a26; padding: 4px 0; z-index: 60; }
+#ps-wyniki .ps-hit { display: block; padding: 5px 12px; text-decoration: none; color: #2a2a26; border-left: 3px solid transparent; }
+#ps-wyniki .ps-hit:hover, #ps-wyniki .ps-hit.wybrany { background: #efe7d6; border-left-color: #c9a15a; }
+#ps-wyniki .ps-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+#ps-wyniki .ps-tytul { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; font-weight: 600; }
+#ps-wyniki .ps-tytul mark { background: none; color: inherit; font-weight: 800; padding: 0; }
+#ps-wyniki .ps-kropka { color: #a39b8a; flex: 0 0 auto; }
+#ps-wyniki .ps-rodzaj { flex: 0 0 auto; font-size: 12px; color: #6b6558; }
+#ps-wyniki .ps-proc { margin-left: auto; padding-left: 10px; font-size: 12px; color: #6b6558; font-variant-numeric: tabular-nums; }
+#ps-wyniki .ps-frag { display: block; margin: 1px 0 0 2px; font-size: 12px; color: #6b6558; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+#ps-wyniki .ps-frag mark { background: none; color: inherit; font-weight: inherit; padding: 0; }
+#ps-wyniki .ps-popr { padding: 6px 12px; font-size: 12.5px; color: #6b6558; }
+#ps-wyniki .ps-popr a { color: #185fa5; font-weight: 700; }
+#ps-wyniki .ps-pusto { padding: 10px 12px; font-size: 12.5px; color: #6b6558; }
+#ps-wyniki .ps-stopka { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: center;
+  margin-top: 4px; padding: 7px 12px 5px; border-top: 1px solid #d8cfbf; font-size: 12px; }
+#ps-wyniki .ps-info { color: #8a8372; }
+#ps-wyniki .ps-wszystkie { color: #185fa5; font-weight: 700; text-decoration: none; }
+#ps-wyniki .ps-wszystkie:hover { text-decoration: underline; }
+@media (max-width: 1100px) { #tab-nav .brand { margin-right: 10px; } #pasek-szukaj { flex-basis: 300px; } }
+/* 14.11 (czat 3): dopisek przy tytule (≈ synonim / po co ten wynik tu jest) + nagłówki grup w pasku */
+.ws-syn, #ps-wyniki .ps-syn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-style: italic; color: #4f7a5c; }
+#ps-wyniki .ps-grupa { padding: 6px 12px 1px; font-size: 11px; font-weight: 700; color: #8a6d1f; text-transform: uppercase; letter-spacing: .04em; }
+
+/* 15.11: „✗ nie to” — oznaczenie śmiecia w wynikach (zapis do przeglądu) */
+.ws-nie, #ps-wyniki .ps-nie { flex: 0 0 auto; cursor: pointer; color: #b4ad9e; font-size: 12px; padding: 0 5px; border-radius: 4px; line-height: 1; text-decoration: none; }
+.ws-nie:hover, #ps-wyniki .ps-nie:hover { color: #a8442f; background: #f3e1dc; }
+#ps-wyniki .ps-nie { margin-left: 4px; }
+.ws-odrzucony, #ps-wyniki .ps-odrzucony { opacity: 0.4; text-decoration: line-through; }
+.ws-odrzucony .ws-nie, #ps-wyniki .ps-odrzucony .ps-nie { color: #a8442f; }
+/* 4b: zadania Keras / PyTorch liczone na komputerze ucznia (▶ Uruchom u mnie, js/uruchom-u-mnie.js) */
+.zad-lokalny { margin: 10px 0; padding: 8px 12px; border-left: 4px solid #4f7a5c; background: #eef3ea; color: #2a2a26; font-size: 14px; border-radius: 0 6px 6px 0; }
+.cell-toolbar .uum-zad-btn { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; background: #4f7a5c; color: #f7f2e7; border: none; padding: 7px 16px; cursor: pointer; letter-spacing: 0.03em; }
+.cell-toolbar .uum-zad-btn:hover:not(:disabled) { background: #5e8f6c; }
+.cell-toolbar .uum-zad-btn:disabled { opacity: 0.55; cursor: wait; }
+.cell-toolbar .uum-zad-stop { font: 600 12px system-ui, sans-serif; border: 1px solid #8a4a3a; background: #a8442f; color: #f7f2e7; padding: 6px 12px; cursor: pointer; }
+.cell-toolbar .uum-zad-czas { color: #6b6558; margin-left: 6px; }
+.uum-zad-info { white-space: normal; font-family: system-ui, sans-serif; }
+
+/* 19.11 (pkt 5): para „hasło + pojęcie” — pojęcie Słownika lekko wcięte pod swoim hasłem */
+#ps-wyniki .ps-hit.ps-para { padding-left: 34px; border-top: none; position: relative; }
+#ps-wyniki .ps-hit.ps-para::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 50%;
+  border-left: 1px solid #c9a15a; border-bottom: 1px solid #c9a15a; width: 9px; border-bottom-left-radius: 4px; }
+.ps-para-etyk, .ws-para-etyk { flex: 0 0 auto; font-size: 11.5px; font-weight: 600; color: #8a6d1f; margin-right: 6px; white-space: nowrap; }
+.ws-wynik-wrap.ws-para { margin-left: 28px; border-left: 3px solid #c9a15a; }
+
+/* Porządki lewego panelu cz. 5 (19.11): Pracownia — funkcje w grupach + jedna linijka „do czego” (jak Laboratorium) */
+.pr-funkcje .pr-grupa-h { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8d8676; letter-spacing: .08em;
+  text-transform: uppercase; margin: 10px 4px 0; }
+.pr-funkcje .pr-grupa-h:first-child { margin-top: 2px; }
+.pr-funkcja small { display: block; font-size: 11px; color: #9c958a; margin-top: 3px; line-height: 1.35; }
+.pr-funkcja.active small { color: #d8c7a6; }
+.pr-funkcja.pr-wkrotce { opacity: 0.55; border-style: dashed; }
+.pr-opis-karta { background: var(--paper); color: var(--text-dark); border-radius: 8px; padding: 14px 16px; margin: 12px 0; line-height: 1.55; }
+.pr-opis-karta h4 { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
+.pr-opis-karta ul, .pr-opis-karta ol { margin: 6px 0 0 18px; padding: 0; }
+.pr-opis-karta li { margin: 3px 0; }
+.pr-opis-karta .pr-akcje { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-opis-karta .pr-akcje button { padding: 6px 12px; border: 1px solid var(--ink-2); border-radius: 6px; background: transparent; color: var(--ink-2); font-size: 13px; cursor: pointer; }
+.pr-opis-karta .pr-akcje button:hover { background: var(--ink-2); color: var(--paper); }
+.pr-przyklad-hasla { border: 1px dashed var(--brass); background: #fbf7ee; }
+.pr-przyklad-hasla table { border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+.pr-przyklad-hasla td, .pr-przyklad-hasla th { border: 1px solid #ddd2bc; padding: 3px 8px; text-align: left; }
+.pr-przyklad-hasla pre { background: var(--paper-2); padding: 8px 10px; border-radius: 4px; margin: 6px 0; font-size: 13px; }
+.pr-przyklad-hasla .pr-akcje button { margin-right: 6px; opacity: .6; cursor: not-allowed; }
+.pr-bez-claude { color: var(--rust); }
+
+/* 17.12: żywy wzór w wynikach — osobny wiersz pod hasłem (pasek) i klikalne 🧪 (Pracownia) */
+#ps-wyniki .ps-zwhit { display: block; padding: 4px 12px 5px 34px; text-decoration: none; color: #2a2a26; border-left: 3px solid transparent; background: #f3f0e3; }
+#ps-wyniki .ps-zwhit:hover { background: #e6efe0; border-left-color: #5f7d3a; }
+#ps-wyniki .ps-zwhit .ps-para-etyk { color: #4d6b2a; }
+.ws-zw.lab-otworz-zw { font: inherit; font-size: 12px; padding: 1px 7px; border: 1px solid #b9c9a3; border-radius: 10px; background: #eef3e6; color: #3f5a22; cursor: pointer; white-space: nowrap; }
+.ws-zw.lab-otworz-zw:hover { background: #dde9cf; }
+.gen-lista { margin-top: 6px; font-size: .92em; }
+.gen-lista ol { margin: 4px 0 0 18px; columns: 2 260px; }
+.gen-lista small { color: var(--muted, #8a8f9c); }
+.gen-lista-ta a { font-weight: 700; }
+.spr-wniosek { margin: -4px 0 8px; padding: 8px 14px; border-radius: 0 0 6px 6px; font-size: 14px; line-height: 1.5; background: #f7f2e7; color: #2a2a26; border-left: 5px solid #4f7a5c; border-top: 1px dashed rgba(0,0,0,.15); }
+.spr-wniosek summary { cursor: pointer; color: #4a6a8a; }
+.spr-wniosek .spr-wn-uwaga { color: #a8442f; }
+/* 21.12 runda 4 (telefon): w wąskiej liście wyników tytuł ma pierwszeństwo — bez dopisku „≈ …” i rodzaju (były ucięte do „dro…”) */
+@media (max-width: 600px) {
+  .ws-linia1 .ws-syn, .ws-linia1 .ws-rodzaj, .ws-linia1 .ws-kropka { display: none; }
+  .ws-glowa .ws-tytul { flex: 1 1 auto; }
+}
+@media (max-width: 600px) {
+  .ps-l1 .ps-syn, .ps-l1 .ps-rodzaj, .ps-l1 .ps-kropka { display: none; }
+  .ps-l1 .ps-tytul { flex: 1 1 auto; max-width: none; }
+}
+/* 21.12 runda 5: pasek skrótów Pracowni — tylko gdy lewy panel jest schowany pod ☰ (≤ 900 px) */
+.pr-skroty { display: none; }
+@media (max-width: 900px) {
+  .pr-skroty { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .pr-skrot { flex: 1 1 auto; min-height: 44px; padding: 8px 12px; font: 14px system-ui, sans-serif; color: #e8dcc0; background: #262b38;
+    border: 1px solid rgba(201,161,90,.45); border-radius: 8px; cursor: pointer; }
+  .pr-skrot.active { background: rgba(201,161,90,.22); border-color: #c9a15a; color: #f3d596; }
+}
